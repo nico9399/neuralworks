@@ -430,10 +430,48 @@
     if (c.kind === "check") return `<div class="fb bad" role="status">${icon("x")} Test ${c.nr}: ${esc(c.msg)}</div>${inp}`;
     const gl = c.got.split("\n"), wl = c.want.split("\n");
     let li = 0; while (li < Math.max(gl.length, wl.length) && gl[li] === wl[li]) li++;
+    const d = lineDiff(wl[li], gl[li], li + 1);
+    const box = (lines, mine) => {
+      const rows = lines.map((l, i) => (i === li ? markLine(l, d, mine) : esc(l)));
+      if (lines[li] == null) rows.push(`<mark class="${mine ? "dg" : "dw"} gap">‸</mark><span class="sr-only">Zeile ${li + 1} fehlt</span>`);
+      return rows.join("\n");
+    };
+    const w = c.want ? box(wl, false) : "(leer)", g = c.got ? box(gl, true) : "(keine Ausgabe)";
     return `<div class="fb bad" role="status">${icon("x")} Test ${c.nr}: Die Ausgabe weicht in Zeile ${li + 1} ab.</div>${inp}
-      <div class="cmpout"><div><p class="outlabel">Erwartet</p><pre class="outbox">${esc(c.want) || "(leer)"}</pre></div><div><p class="outlabel">Dein Programm</p><pre class="outbox">${esc(c.got) || "(keine Ausgabe)"}</pre></div></div>
-      ${wl[li] != null && gl[li] != null && wl[li].toLowerCase() === gl[li].toLowerCase() ? `<p class="note small">Achte auf Groß- und Kleinschreibung.</p>` : ""}
-      ${wl[li] != null && gl[li] != null && wl[li].replace(/\s/g, "") === gl[li].replace(/\s/g, "") ? `<p class="note small">Achte auf Leerzeichen.</p>` : ""}${c.fixed ? quoteTip() : ""}`;
+      <p class="diffhint">${d.text}</p>
+      <div class="cmpout"><div><p class="outlabel">Erwartet</p><pre class="outbox">${w}</pre></div><div><p class="outlabel">Dein Programm</p><pre class="outbox">${g}</pre></div></div>
+      ${wl[li] != null && gl[li] != null && wl[li] !== gl[li] && wl[li].toLowerCase() === gl[li].toLowerCase() ? `<p class="note small">Achte auf Groß- und Kleinschreibung.</p>` : ""}
+      ${wl[li] != null && gl[li] != null && wl[li] !== gl[li] && wl[li].replace(/\s/g, "") === gl[li].replace(/\s/g, "") ? `<p class="note small">Achte auf Leerzeichen.</p>` : ""}${c.fixed ? quoteTip() : ""}`;
+  }
+
+  // Unterschied in einer Zeile finden: gleicher Anfang (p), gleiches Ende (s), dazwischen die Abweichung
+  const showTxt = (t) => {
+    if (t === " ") return "ein Leerzeichen";
+    if (/^ +$/.test(t)) return `${t.length} Leerzeichen`;
+    const cut = t.length > 30 ? t.slice(0, 30) + "…" : t;
+    return `<b class="q">„${esc(cut)}“</b>`;
+  };
+  function lineDiff(w, g, nr) {
+    if (g == null) return { text: `Zeile ${nr} fehlt bei dir. Erwartet wird: ${showTxt(w || " ")}` };
+    if (w == null) return { text: `Dein Programm gibt eine Zeile zu viel aus: ${showTxt(g || " ")}` };
+    let p = 0; while (p < w.length && p < g.length && w[p] === g[p]) p++;
+    let s = 0; while (s < w.length - p && s < g.length - p && w[w.length - 1 - s] === g[g.length - 1 - s]) s++;
+    const wm = w.slice(p, w.length - s), gm = g.slice(p, g.length - s);
+    let text;
+    if (wm && gm) text = wm.length === 1 && gm.length === 1
+      ? `Zeichen ${p + 1}: Erwartet ist ${showTxt(wm)}, bei dir steht ${showTxt(gm)}.`
+      : `Ab Zeichen ${p + 1}: Erwartet ist ${showTxt(wm)}, bei dir steht ${showTxt(gm)}.`;
+    else if (wm) text = `${wm.length === 1 ? "Zeichen" : "Ab Zeichen"} ${p + 1}: Bei dir fehlt ${showTxt(wm)}.`;
+    else text = `${gm.length === 1 ? "Zeichen" : "Ab Zeichen"} ${p + 1}: Bei dir steht zusätzlich ${showTxt(gm)}.`;
+    return { p, s, wm, gm, text };
+  }
+  function markLine(l, d, mine) {
+    if (d.p == null) return `<mark class="${mine ? "dg" : "dw"} whole">${esc(l) || " "}</mark>`;
+    const mid = mine ? d.gm : d.wm;
+    const cls = mine ? "dg" : "dw";
+    const end = l.length - d.s;
+    const midHtml = mid ? `<span class="sr-only">[Abweichung:] </span><mark class="${cls}">${esc(mid).replace(/ /g, "␣")}</mark>` : `<mark class="${cls} gap" aria-label="Stelle der Abweichung">‸</mark>`;
+    return esc(l.slice(0, d.p)) + midHtml + esc(l.slice(end));
   }
 
   // ---------- Spielwiese ----------
@@ -513,7 +551,7 @@
         <label class="btn ghost" for="imp">${icon("down")} Sicherung laden</label><input id="imp" type="file" accept="application/json,.json" class="sr-only"></div>
       <h2 class="sec">Über Neuralworks</h2>
       <div class="card stack small"><p>Lern-App für den Weg zum KI-Spezialisten. Ohne Konto, ohne Werbung, Daten bleiben auf dem Gerät.</p>
-        <p class="muted">Python im Browser: Pyodide 314.0.8 (Mozilla Public License 2.0). Schrift: Bricolage Grotesque (SIL Open Font License). Version 0.1</p></div>
+        <p class="muted">Python im Browser: Pyodide 314.0.8 (Mozilla Public License 2.0). Schrift: Bricolage Grotesque (SIL Open Font License). Version 0.1.1</p></div>
       <h2 class="sec">Zurücksetzen</h2>
       <div class="card"><button class="btn danger" data-act="reset">${icon("trash")} Fortschritt löschen</button></div>`;
     $("#goal").addEventListener("change", (e) => { S.goal = Number(e.target.value); save(); toast("Wochenziel gespeichert."); });

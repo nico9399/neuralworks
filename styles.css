@@ -223,6 +223,12 @@ textarea.ins { width: 100%; border: 1px solid var(--line); border-radius: 12px; 
 .fb { display: flex; align-items: center; gap: 8px; border-radius: 12px; padding: 12px; margin: 12px 0 8px; font-weight: 650; }
 .fb.good { background: var(--good-soft); color: var(--good-ink); }
 .fb.bad { background: var(--bad-soft); color: var(--bad-ink); }
+.diffhint { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--bad); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.diffhint .q { font-family: var(--mono); font-weight: 700; }
+.outbox mark { border-radius: 4px; padding: 1px 2px; font-weight: 700; color: inherit; }
+.outbox mark.dw { background: var(--good-soft); color: var(--good-ink); text-decoration: underline 2px; text-underline-offset: 3px; }
+.outbox mark.dg { background: var(--bad-soft); color: var(--bad-ink); text-decoration: underline wavy 2px; text-underline-offset: 3px; }
+.outbox mark.gap { padding: 0 1px; }
 .cmpout { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 420px) { .cmpout { grid-template-columns: 1fr; } }
 .helprow { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
