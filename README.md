@@ -2,12 +2,12 @@
 
 Lern-App für den Weg zum **KI-Spezialisten für Unternehmen**: Python ab null, KI-Anwendungen bauen, KI im Betrieb einführen. Jede Stufe endet mit einem Praxisprojekt fürs eigene Portfolio. Python läuft direkt in der App, ohne Installation und nach dem ersten Laden auch offline.
 
-**Live:** https://nico9399.github.io/neuralworks/ (sobald GitHub Pages eingeschaltet ist)
+**Live:** https://nico9399.github.io/neuralworks/
 
-## Was die App kann (Version 0.1)
+## Was die App kann (Version 0.3)
 
-1. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 ist komplett: 15 Lektionen von print() bis Dateien, mit dem Projekt „Schicht- und Überstunden-Rechner“ (Lektion 14 und 15).
-2. **Python im Browser** (Pyodide) mit Editor: Zeilennummern, automatische Einrückung, Tastenleiste für Sonderzeichen am Handy.
+1. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 ist komplett: 15 Lektionen von print() bis Dateien, mit dem Projekt „Schicht- und Überstunden-Rechner“ (Lektion 14 und 15). Stufe 2 „Daten mit Python“ ist komplett: 12 Lektionen zu pandas, CSV, Bereinigen, SQL mit sqlite3 und Diagrammen mit matplotlib, mit dem Projekt „Produktionsbericht“.
+2. **Python im Browser** (Pyodide) mit pandas, numpy und matplotlib (werden erst beim ersten Import nachgeladen, Diagramme erscheinen als Bild) und Editor: Zeilennummern, automatische Einrückung, Tastenleiste für Sonderzeichen am Handy.
 3. **Automatische Prüfung** jeder Übung mit Testeingaben. Fehlermeldungen werden auf Deutsch erklärt, die Fehlerzeile wird markiert.
 4. **Tipps in 3 Stufen** und eine **Lösung mit Erklärung jeder Zeile**.
 5. **Quiz** mit 5 Aussagen, davon 1 bis 4 richtig, jede Aussage mit Begründung.
@@ -33,9 +33,12 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 | `js/pyworker.js` | Pyodide im Hintergrund-Thread (Endlosschleifen werden nach 6 s gestoppt) |
 | `data/stufen.js` | Die 8 Stufen |
 | `data/s1.js` | Stufe 1, Lektionen 1 bis 3 |
+| `data/s2.js` | Stufe 2, Lektionen 1 bis 12 (pandas, SQL, Diagramme, Projekt) |
+| `data/dateien.mjs` | Erfundene Übungsdaten (produktion.csv, maschinen.csv, rohdaten.csv), liegen bei jedem Lauf im Übungsordner |
+| `data/produktion.csv` | Dieselben Produktionsdaten zum Herunterladen fürs PC-Projekt |
 | `data/s1b.js` | Stufe 1, Lektionen 4 bis 15 (Schleifen, Listen, Funktionen, Texte, Dictionaries, try, Module, Dateien, Projekt) |
 | `sw.js` | Offline-Cache. **Bei jeder Änderung `CACHE` hochzählen.** |
-| `vendor/pyodide/` | Pyodide 314.0.8, ca. 13,5 MB, wird erst beim ersten Ausführen geladen |
+| `vendor/pyodide/` | Pyodide 314.0.8, ca. 13,5 MB, wird erst beim ersten Ausführen geladen. Dazu die Pakete pandas, numpy, matplotlib und ihre Abhängigkeiten (ca. 16,6 MB), geladen nur bei `import` |
 
 ### Übungen schreiben
 
