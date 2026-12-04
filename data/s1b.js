@@ -1412,6 +1412,11 @@ NW.LEKTIONEN.s1.push(...[
     "html": "<p>In den letzten beiden Lektionen baust du einen <b>Schicht- und Überstunden-Rechner</b>. Er nimmt Beginn und Ende deiner Schichten, zieht die Pausen ab, berechnet Überstunden und speichert alles als CSV für Excel.</p>\n<ol><li><b>Teil 1:</b> Funktionen für Dauer, Pause und Arbeitszeit</li>\n<li><b>Teil 2:</b> eine Woche auswerten und als CSV speichern</li></ol>\n<p>Profis bauen Programme genauso: kleine Funktionen, die man einzeln testen kann, und darauf das eigentliche Programm.</p>"
    },
    {
+    "t": "text",
+    "h": "Auf dem PC nachbauen",
+    "html": "<p>Dieses Projekt ist dein erstes Stück fürs <b>Portfolio</b>. Mach die Übungen hier in der App und bau den Rechner danach auf deinem PC in echtem Python nach. So geht es:</p>\n<ol><li><b>Python installieren:</b> von <a href=\"https://www.python.org/downloads/\" target=\"_blank\" rel=\"noopener\">python.org/downloads</a>. Unter Windows bietet die Seite den „Python install manager“ an. Prüfe danach im Terminal mit <code>python --version</code>, ob es klappt.</li>\n<li><b>Editor:</b> <a href=\"https://code.visualstudio.com/\" target=\"_blank\" rel=\"noopener\">Visual Studio Code</a> (kostenlos) mit der Erweiterung „Python“ von Microsoft.</li>\n<li><b>Ordner anlegen:</b> z. B. <code>python-projekte/schicht-rechner</code>, darin die Datei <code>rechner.py</code>.</li>\n<li><b>Code schreiben:</b> Übernimm Schritt für Schritt deine Lösungen aus Teil 1 und 2. Tippen statt kopieren, so bleibt mehr hängen.</li>\n<li><b>Starten:</b> im Terminal von VS Code <code>python rechner.py</code>. Eingaben tippst du direkt ins Terminal.</li></ol>\n<p>Unterschied zur App: Auf dem PC zeigt <code>input()</code> den Text in Klammern als Frage an, und Dateien wie <code>woche.csv</code> landen im selben Ordner wie dein Skript.</p>"
+   },
+   {
     "t": "code",
     "h": "Funktion dauer",
     "task": "<p>Schreib die Funktion <code>dauer(beginn, ende)</code>. Sie bekommt zwei Uhrzeiten als Text und gibt die Dauer in Stunden zurück, auch über Mitternacht.</p><pre class=\"out\">8.5\n8.0</pre>",
@@ -1707,6 +1712,11 @@ NW.LEKTIONEN.s1.push(...[
      "Eine CSV-Zeile mit deutschen Zahlen.",
      "Fertig. Auf dem PC könntest du die Datei jetzt mit Excel öffnen."
     ]
+   },
+   {
+    "t": "text",
+    "h": "Ins Portfolio-Repo",
+    "html": "<p>Leg auf GitHub ein eigenes Repository an, z. B. <code>python-projekte</code>. Darin bekommt jedes Projekt einen Ordner. Ohne Git-Kenntnisse geht das im Browser: <b>Add file → Upload files</b>.</p>\n<p>Jedes Projekt braucht eine <code>README.md</code>. Arbeitgeber lesen sie zuerst. Diese Gliederung reicht:</p>\n<pre><code># Schicht- und Überstunden-Rechner\nBerechnet aus Beginn und Ende die Arbeitszeit mit Pausen,\ndie Überstunden und speichert die Woche als CSV für Excel.\n\n## Starten\npython rechner.py\n\n## Was ich gelernt habe\nFunktionen, Schleifen, datetime, Dateien, Fehler abfangen</code></pre>\n<p><b>Tipp für Excel:</b> Speicherst du mit <code>encoding=\"utf-8-sig\"</code>, zeigt Excel Umlaute wie in „Überstunden“ beim Doppelklick richtig an.</p>\n<p>Keine echten persönlichen Daten ins öffentliche Repo, also keine echten Arbeitszeiten oder Namen. Nimm Beispielwerte.</p>"
    },
    {
     "t": "text",
