@@ -1,1 +1,54 @@
-# neuralworks
+# Neuralworks
+
+Lern-App für den Weg zum **KI-Spezialisten für Unternehmen**: Python ab null, KI-Anwendungen bauen, KI im Betrieb einführen. Jede Stufe endet mit einem Praxisprojekt fürs eigene Portfolio. Python läuft direkt in der App, ohne Installation und nach dem ersten Laden auch offline.
+
+**Live:** https://nico9399.github.io/neuralworks/ (sobald GitHub Pages eingeschaltet ist)
+
+## Was die App kann (Version 0.1)
+
+1. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 hat die ersten 3 Lektionen.
+2. **Python im Browser** (Pyodide) mit Editor: Zeilennummern, automatische Einrückung, Tastenleiste für Sonderzeichen am Handy.
+3. **Automatische Prüfung** jeder Übung mit Testeingaben. Fehlermeldungen werden auf Deutsch erklärt, die Fehlerzeile wird markiert.
+4. **Tipps in 3 Stufen** und eine **Lösung mit Erklärung jeder Zeile**.
+5. **Quiz** mit 5 Aussagen, davon 1 bis 4 richtig, jede Aussage mit Begründung.
+6. **Wiederholen**: Quizfragen kommen nach 1, 3, 7, 21 und 60 Tagen wieder.
+7. **Wochenziel** mit gemessener aktiver Lernzeit.
+8. **Spielwiese** zum freien Ausprobieren.
+9. **Sicherung** als JSON-Datei (Teilen-Menü am iPhone), Laden einer Sicherung.
+
+Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localStorage, Schlüssel `neuralworks-v1`).
+
+## Starten
+
+- Online: Adresse oben öffnen. Am iPhone in Safari „Teilen → Zum Home-Bildschirm“.
+- Lokal: im Ordner `python3 -m http.server 8000` ausführen und `http://localhost:8000` öffnen. Direkt als Datei (`file://`) geht es nicht, weil Python in einem Web Worker läuft.
+
+## Aufbau
+
+| Datei | Inhalt |
+| --- | --- |
+| `index.html`, `styles.css` | Seite und Design (hell/dunkel automatisch) |
+| `js/app.js` | App-Logik: Start, Lernpfad, Lektionen, Quiz, Wiederholen, Mehr |
+| `js/py.js` | Python starten, ausführen, prüfen, Fehler erklären |
+| `js/pyworker.js` | Pyodide im Hintergrund-Thread (Endlosschleifen werden nach 6 s gestoppt) |
+| `data/stufen.js` | Die 8 Stufen |
+| `data/s1.js` | Lektionen der Stufe 1 |
+| `sw.js` | Offline-Cache. **Bei jeder Änderung `CACHE` hochzählen.** |
+| `vendor/pyodide/` | Pyodide 314.0.8, ca. 13,5 MB, wird erst beim ersten Ausführen geladen |
+
+### Übungen schreiben
+
+Eine Übung (`t: "code"`) hat Aufgabe, Startcode, Tests (`in` = Eingaben, `out` = erwartete Ausgabe oder `check` = Python-Ausdruck), optional `need` (Pflicht-Schreibweise), 3 Tipps, Lösung und für **jede Lösungszeile** eine Erklärung. Quizfragen haben immer 5 Aussagen mit 1 bis 4 richtigen, alle ähnlich lang, ohne Signalwörter nur bei falschen Aussagen.
+
+## Offen
+
+1. Stufe 1 fertig machen (ca. 15 Lektionen: Schleifen, Listen, Funktionen, Dateien) plus Projekt „Schicht- und Überstunden-Rechner“
+2. Logo und App-Symbol über Canva (das jetzige Symbol ist ein Platzhalter)
+3. Portfolio-Export (Projekt als Datei mit README für GitHub)
+4. Fallstudien „KI im Betrieb“, Zertifikats-Training, Stand-Datum je Lektion
+5. Stufen 2 bis 8
+
+## Lizenzen
+
+- Pyodide 314.0.8: Mozilla Public License 2.0, siehe `vendor/pyodide/LICENSE-HINWEIS.txt`
+- Schrift Bricolage Grotesque: SIL Open Font License 1.1
