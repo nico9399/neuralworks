@@ -1,0 +1,562 @@
+// Neuralworks – App-Logik
+(function () {
+  "use strict";
+  const KEY = "neuralworks-v1";
+  const BOX_DAYS = [1, 3, 7, 21, 60];
+  const app = document.getElementById("app");
+  const tabbar = document.getElementById("tabbar");
+
+  // ---------- Speicher ----------
+  const fresh = () => ({ v: 1, done: {}, pos: {}, solved: {}, code: {}, cards: {}, mins: {}, goal: 90, play: "", playIn: "" });
+  let S = fresh();
+  try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) { /* privater Modus o. ä. */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Speichern nicht möglich (Speicher voll oder privater Modus)."); } }
+
+  // ---------- Hilfen ----------
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const pad = (n) => String(n).padStart(2, "0");
+  const dkey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => dkey(new Date());
+  const addDays = (k, n) => { const [y, m, d] = k.split("-").map(Number); return dkey(new Date(y, m - 1, d + n)); };
+  function weekKeys() {
+    const d = new Date(); const wd = (d.getDay() + 6) % 7; // Montag = 0
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - wd);
+    return Array.from({ length: 7 }, (_, i) => dkey(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i)));
+  }
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let toastT = 0;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200); }
+
+  const IC = {
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    check: '<path d="M5 12.5 10 17.5 19 7"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    back: '<path d="M14.5 5 7.5 12l7 7"/>',
+    chev: '<path d="M9.5 5l7 7-7 7"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    down: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+    up: '<path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/>',
+    trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+    cards: '<rect x="3.5" y="6.5" width="13" height="13" rx="2"/><path d="M8 3.5h10.5a2 2 0 0 1 2 2V16"/>'
+  };
+  const icon = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+  // ---------- Inhalte ----------
+  const stufen = NW.STUFEN;
+  const lessonsOf = (sid) => NW.LEKTIONEN[sid] || [];
+  const allLessons = () => stufen.flatMap((s) => lessonsOf(s.id).map((l, i) => ({ s, l, i })));
+  const findLesson = (lid) => allLessons().find((x) => x.l.id === lid);
+  function nextLesson() {
+    const list = allLessons();
+    return list.find((x) => S.pos[x.l.id] != null && !S.done[x.l.id]) || list.find((x) => !S.done[x.l.id]) || null;
+  }
+  const exKey = (lid, i) => `${lid}:${i}`;
+  const countEx = () => allLessons().reduce((n, x) => n + x.l.schritte.filter((st) => st.t === "code").length, 0);
+
+  // ---------- Lernzeit messen ----------
+  let lastAct = Date.now();
+  ["pointerdown", "keydown", "input", "scroll"].forEach((ev) => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
+  setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    if (!(view.name === "lesson" || view.name === "play" || view.name === "review")) return;
+    if (Date.now() - lastAct > 120000) return;
+    const k = today(); S.mins[k] = Math.round(((S.mins[k] || 0) + 0.5) * 10) / 10; save();
+  }, 30000);
+
+  // ---------- Navigation ----------
+  let view = { name: "home" };
+  function go(name, extra) {
+    view = Object.assign({ name }, extra || {});
+    const inner = name === "lesson" || name === "reviewRun";
+    document.body.classList.toggle("in-lesson", inner);
+    tabbar.hidden = inner;
+    $$("button", tabbar).forEach((b) => { const on = b.dataset.tab === name; b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    render();
+    window.scrollTo(0, 0);
+    const h = $("h1, h2", app); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+  tabbar.addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) go(b.dataset.tab); });
+
+  function render() {
+    const r = { home: rHome, path: rPath, play: rPlay, review: rReview, reviewRun: rReviewRun, more: rMore, lesson: rLesson }[view.name];
+    r();
+  }
+
+  // ---------- Start ----------
+  function dueCards() { const t = today(); return Object.entries(S.cards).filter(([, c]) => c.due <= t).map(([id]) => id); }
+  function weekMins() { return weekKeys().reduce((n, k) => n + (S.mins[k] || 0), 0); }
+
+  function rHome() {
+    const nx = nextLesson();
+    const wk = weekKeys(); const tk = today();
+    const mins = Math.round(weekMins());
+    const pct = Math.min(100, Math.round((mins / S.goal) * 100));
+    const maxDay = Math.max(30, ...wk.map((k) => S.mins[k] || 0));
+    const due = dueCards().length;
+    const doneN = Object.keys(S.done).length;
+    const solvedN = Object.keys(S.solved).length;
+    const started = nx && S.pos[nx.l.id] != null;
+    app.innerHTML = `
+      <header class="top"><div class="brand"><span class="mark" aria-hidden="true">nw</span><h1>Neuralworks</h1></div><span class="chip lvl">Stufe ${nx ? nx.s.nr : 8}</span></header>
+      ${nx ? `<section class="hero">
+        <p class="eyebrow">${started ? "Weitermachen" : "Nächste Lektion"} · Stufe ${nx.s.nr}</p>
+        <h2>${esc(nx.l.titel)}</h2>
+        <p>${icon("clock", "inl")} ca. ${nx.l.min} Minuten · Lektion ${nx.i + 1} von ${lessonsOf(nx.s.id).length}</p>
+        <button class="btn inv" data-open="${nx.l.id}">${icon("play")} ${started ? "Fortsetzen" : "Starten"}</button>
+      </section>` : `<section class="hero"><h2>Alles geschafft</h2><p>Neue Lektionen folgen. Nutze bis dahin die Spielwiese oder wiederhole.</p></section>`}
+      ${due ? `<button class="card row" data-go="review">${icon("cards", "tint")}<span class="grow"><b>${due} Karte${due === 1 ? "" : "n"} zum Wiederholen</b><span class="block muted small">Dauert ca. ${Math.max(1, Math.round(due * 0.5))} Minuten</span></span>${icon("chev", "chev")}</button>` : ""}
+      <h2 class="sec">Diese Woche</h2>
+      <div class="card">
+        <div class="wk-head"><span><b class="big">${mins}</b> von ${S.goal} Minuten</span><span class="muted small">${pct} %</span></div>
+        <div class="bar" role="progressbar" aria-label="Wochenziel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+        <div class="days" aria-hidden="true">${wk.map((k, i) => { const m = S.mins[k] || 0; return `<div class="day${k === tk ? " today" : ""}"><span class="col"><i style="height:${Math.round((m / maxDay) * 100)}%"></i></span><small>${"MDMDFSS"[i]}</small></div>`; }).join("")}</div>
+        <p class="muted small">Gezählt wird aktive Zeit in Lektionen, Spielwiese und Wiederholung. Ziel änderst du unter Mehr.</p>
+      </div>
+      <div class="grid2">
+        <div class="card stat"><span class="big">${doneN}</span><span class="muted small">Lektionen fertig</span></div>
+        <div class="card stat"><span class="big">${solvedN}<small class="muted">/${countEx()}</small></span><span class="muted small">Übungen gelöst</span></div>
+      </div>`;
+    bindCommon();
+  }
+
+  // ---------- Lernpfad ----------
+  function rPath() {
+    app.innerHTML = `<header class="top"><h1>Lernpfad</h1></header>
+      <p class="muted">8 Stufen bis zum KI-Spezialisten. Jede Stufe endet mit einem Projekt für dein Portfolio.</p>
+      ${stufen.map((s) => {
+        const ls = lessonsOf(s.id);
+        const done = ls.filter((l) => S.done[l.id]).length;
+        return `<section class="stufe${ls.length ? "" : " dim"}">
+          <div class="stufe-h"><span class="num" aria-hidden="true">${s.nr}</span><div class="grow"><h2>${esc(s.titel)}</h2><p class="muted small">${esc(s.kurz)} · ${esc(s.zeit)}</p></div>
+          ${ls.length ? `<span class="chip">${done}/${ls.length}</span>` : `<span class="chip">${icon("lock")} folgt</span>`}</div>
+          <p class="small">${esc(s.ziel)} <span class="muted">Projekt: ${esc(s.projekt)}.</span></p>
+          ${ls.length ? `<ul class="lessons">${ls.map((l, i) => {
+            const st = S.done[l.id] ? "done" : S.pos[l.id] != null ? "run" : "";
+            return `<li><button class="lrow" data-open="${l.id}"><span class="dot ${st}" aria-hidden="true">${st === "done" ? icon("check") : i + 1}</span><span class="grow"><b>${esc(l.titel)}</b><span class="block muted small">${l.schritte.length} Schritte · ca. ${l.min} min${st === "run" ? " · begonnen" : ""}${st === "done" ? " · fertig" : ""}</span></span>${icon("chev", "chev")}</button></li>`;
+          }).join("")}</ul>` : ""}
+        </section>`;
+      }).join("")}`;
+    bindCommon();
+  }
+
+  function bindCommon() {
+    $$("[data-open]", app).forEach((b) => b.addEventListener("click", () => openLesson(b.dataset.open)));
+    $$("[data-go]", app).forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+  }
+
+  // ---------- Lektion ----------
+  function openLesson(lid) {
+    const x = findLesson(lid); if (!x) return;
+    let step = S.pos[lid] != null ? S.pos[lid] : 0;
+    if (S.done[lid] && S.pos[lid] == null) step = 0;
+    if (step >= x.l.schritte.length) step = 0;
+    S.pos[lid] = step; save();
+    go("lesson", { lid, step, ui: {} });
+  }
+
+  function rLesson() {
+    const x = findLesson(view.lid); const L = x.l; const st = L.schritte[view.step];
+    const n = L.schritte.length; const pct = Math.round(((view.step + 1) / n) * 100);
+    const ui = view.ui[view.step] || (view.ui[view.step] = {});
+    app.innerHTML = `
+      <header class="lhead">
+        <button class="iconbtn" data-act="close" aria-label="Lektion verlassen">${icon("back")}</button>
+        <div class="grow"><p class="eyebrow dark">${esc(L.titel)} · Schritt ${view.step + 1} von ${n}</p>
+        <div class="bar" role="progressbar" aria-label="Fortschritt in der Lektion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>
+      </header>
+      <article class="step" id="step"></article>
+      <nav class="lnav">
+        <button class="btn ghost" data-act="prev" ${view.step === 0 ? "disabled" : ""}>Zurück</button>
+        <button class="btn" data-act="next">${view.step === n - 1 ? "Abschließen" : "Weiter"}</button>
+      </nav>`;
+    const box = $("#step");
+    if (st.t === "text") box.innerHTML = `<h2>${esc(st.h)}</h2><div class="prose">${st.html}</div>`;
+    if (st.t === "code") renderCode(box, st, exKey(L.id, view.step), ui);
+    if (st.t === "quiz") renderQuiz(box, st, ui, () => updateNext());
+    $('[data-act="close"]').addEventListener("click", () => { PY.stop(); go("path"); });
+    $('[data-act="prev"]').addEventListener("click", () => moveStep(-1));
+    $('[data-act="next"]').addEventListener("click", () => moveStep(1));
+    updateNext();
+  }
+
+  function stepReady() {
+    const L = findLesson(view.lid).l; const st = L.schritte[view.step]; const ui = view.ui[view.step] || {};
+    if (st.t === "code") return !!(S.solved[exKey(L.id, view.step)] || ui.solShown);
+    if (st.t === "quiz") return !!ui.checked;
+    return true;
+  }
+  function updateNext() {
+    const b = $('[data-act="next"]'); if (!b) return;
+    const ok = stepReady();
+    b.disabled = !ok;
+    const st = findLesson(view.lid).l.schritte[view.step];
+    const hint = $("#nexthint");
+    if (hint) hint.remove();
+    if (!ok) {
+      const p = document.createElement("p"); p.id = "nexthint"; p.className = "muted small center";
+      p.textContent = st.t === "code" ? "Weiter geht es, wenn die Prüfung bestanden ist oder du dir die Lösung angesehen hast." : "Wähle deine Antworten und tippe auf Antworten prüfen.";
+      $(".lnav").after(p);
+    }
+  }
+  function moveStep(d) {
+    if (d > 0 && !stepReady()) return;
+    PY.stop();
+    const L = findLesson(view.lid).l; const ns = view.step + d;
+    if (ns >= L.schritte.length) { finishLesson(L); return; }
+    if (ns < 0) return;
+    view.step = ns; S.pos[L.id] = ns; save();
+    render(); window.scrollTo(0, 0);
+    const h = $("#step h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+
+  function finishLesson(L) {
+    const t = today();
+    S.done[L.id] = { at: t };
+    delete S.pos[L.id];
+    L.schritte.forEach((st, i) => { if (st.t === "quiz") { const id = exKey(L.id, i); if (!S.cards[id]) S.cards[id] = { box: 0, due: addDays(t, BOX_DAYS[0]) }; } });
+    save();
+    const x = findLesson(L.id); const nx = nextLesson();
+    const ex = L.schritte.map((st, i) => (st.t === "code" ? exKey(L.id, i) : null)).filter(Boolean);
+    const solved = ex.filter((k) => S.solved[k]).length;
+    view = { name: "lessonDone" };
+    document.body.classList.add("in-lesson"); tabbar.hidden = true;
+    app.innerHTML = `<section class="done-screen">
+      <div class="badge" aria-hidden="true">${icon("check")}</div>
+      <h2>Lektion geschafft</h2>
+      <p class="muted">${esc(L.titel)} · Stufe ${x.s.nr}</p>
+      <div class="card stack"><p><b>${solved} von ${ex.length}</b> Übungen selbst gelöst.</p>
+      <p class="small muted">Die Quizfragen kommen ab morgen in die Wiederholung, damit du sie dir dauerhaft merkst.</p></div>
+      ${nx ? `<button class="btn" data-open="${nx.l.id}">Nächste Lektion: ${esc(nx.l.titel)}</button>` : ""}
+      <button class="btn ghost" data-go="home">Zur Startseite</button></section>`;
+    $$("[data-open]", app).forEach((b) => b.addEventListener("click", () => openLesson(b.dataset.open)));
+    $$("[data-go]", app).forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+    $("h2", app).setAttribute("tabindex", "-1"); $("h2", app).focus();
+  }
+
+  // ---------- Quiz ----------
+  function renderQuiz(box, st, ui, onChecked) {
+    if (!ui.order) ui.order = shuffle(st.opts.map((_, i) => i));
+    if (!ui.sel) ui.sel = [];
+    box.innerHTML = `<h2>Prüfe dein Wissen</h2><p class="q">${esc(st.q)}</p>
+      <p class="muted small">Eine oder mehrere Antworten können richtig sein.</p>
+      <div class="opts" role="group" aria-label="Antworten">${ui.order.map((oi) => {
+        const o = st.opts[oi]; const on = ui.sel.includes(oi);
+        let cls = "", mark = "";
+        if (ui.checked) {
+          const right = o[1] === on;
+          cls = right ? " ok" : " bad";
+          mark = `<span class="verdict">${right ? icon("check", "inl") : icon("x", "inl")} Aussage ist ${o[1] ? "richtig" : "falsch"}${right ? ", gut erkannt" : on ? ", du hast sie aber gewählt" : ", du hast sie nicht gewählt"}</span><span class="why">${esc(o[2])}</span>`;
+        }
+        return `<label class="opt${cls}"><input type="checkbox" value="${oi}" ${on ? "checked" : ""} ${ui.checked ? "disabled" : ""}><span class="grow"><span class="otext">${esc(o[0])}</span>${mark}</span></label>`;
+      }).join("")}</div>
+      ${ui.checked ? `<div class="fb ${ui.allRight ? "good" : "bad"}" role="status">${ui.allRight ? icon("check") + " Alles richtig." : icon("x") + ` ${ui.wrong} von 5 Aussagen falsch eingeschätzt. Lies die Erklärungen.`}</div>` : `<button class="btn" data-act="qcheck" ${ui.sel.length ? "" : "disabled"}>Antworten prüfen</button>`}`;
+    $$(".opt input", box).forEach((inp) => inp.addEventListener("change", () => {
+      const v = Number(inp.value);
+      ui.sel = inp.checked ? ui.sel.concat(v) : ui.sel.filter((x) => x !== v);
+      const b = $('[data-act="qcheck"]', box); if (b) b.disabled = !ui.sel.length;
+    }));
+    const cb = $('[data-act="qcheck"]', box);
+    if (cb) cb.addEventListener("click", () => {
+      ui.checked = true;
+      ui.wrong = st.opts.filter((o, i) => o[1] !== ui.sel.includes(i)).length;
+      ui.allRight = ui.wrong === 0;
+      renderQuiz(box, st, ui, onChecked);
+      onChecked(ui.allRight);
+      const fb = $(".fb", box); if (fb) fb.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
+
+  // ---------- Editor ----------
+  const KEYS = ["Tab", ":", "(", ")", '"', "=", "[", "]", "{", "}", "#", "_", "+", "*", "<", ">"];
+  function makeEditor(host, opts) {
+    host.innerHTML = `<div class="ed"><div class="gutter" aria-hidden="true"></div>
+      <textarea class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="${esc(opts.label || "Python-Code")}"></textarea></div>
+      <div class="keybar" role="toolbar" aria-label="Sonderzeichen einfügen">${KEYS.map((k) => `<button type="button" data-k="${esc(k)}" aria-label="${k === "Tab" ? "Einrücken" : "Zeichen " + esc(k)}">${k === "Tab" ? "⇥" : esc(k)}</button>`).join("")}</div>`;
+    const ta = $("textarea", host), gut = $(".gutter", host);
+    ta.value = opts.value || "";
+    let errLine = 0;
+    function lines() {
+      const n = ta.value.split("\n").length;
+      gut.innerHTML = Array.from({ length: n }, (_, i) => `<span${i + 1 === errLine ? ' class="err"' : ""}>${i + 1}</span>`).join("");
+      gut.scrollTop = ta.scrollTop;
+    }
+    function fit() { ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight + 2, 150) + "px"; }
+    function insert(txt, sel0, sel1) {
+      const s = ta.selectionStart, e = ta.selectionEnd;
+      ta.setRangeText(txt, sel0 != null ? sel0 : s, sel1 != null ? sel1 : e, "end");
+      changed();
+    }
+    function changed() { errLine = 0; lines(); fit(); opts.onChange && opts.onChange(ta.value); }
+    ta.addEventListener("input", changed);
+    ta.addEventListener("scroll", () => { gut.scrollTop = ta.scrollTop; });
+    ta.addEventListener("keydown", (e) => {
+      const s = ta.selectionStart, v = ta.value;
+      const ls = v.lastIndexOf("\n", s - 1) + 1;
+      const before = v.slice(ls, s);
+      if (e.key === "Tab") {
+        e.preventDefault();
+        if (e.shiftKey) { const m = v.slice(ls).match(/^ {1,4}/); if (m) { ta.setRangeText("", ls, ls + m[0].length, "end"); changed(); } }
+        else insert("    ");
+      } else if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        let ind = (before.match(/^ */) || [""])[0];
+        if (/:\s*$/.test(before)) ind += "    ";
+        insert("\n" + ind);
+      } else if (e.key === "Backspace" && s === ta.selectionEnd && before.length && /^ +$/.test(before) && before.length % 4 === 0) {
+        e.preventDefault(); ta.setRangeText("", s - 4, s, "end"); changed();
+      }
+    });
+    $$(".keybar button", host).forEach((b) => {
+      b.addEventListener("pointerdown", (e) => e.preventDefault());
+      b.addEventListener("click", () => { const k = b.dataset.k; ta.focus(); insert(k === "Tab" ? "    " : k); });
+    });
+    lines(); requestAnimationFrame(fit);
+    return {
+      get: () => ta.value,
+      set: (v) => { ta.value = v; changed(); },
+      mark: (n) => { errLine = n || 0; lines(); },
+      ta
+    };
+  }
+
+  function outHtml(r) {
+    let h = "";
+    if (r.out) h += `<pre class="outbox">${esc(r.out)}</pre>`;
+    else if (r.res.ok) h += `<pre class="outbox muted">(keine Ausgabe)</pre>`;
+    if (!r.res.ok && r.res.type !== "Abgebrochen") h += errHtml(r.res);
+    if (r.fixedQuotes) h += quoteTip();
+    return h;
+  }
+  const quoteTip = () => `<p class="note small">${icon("bulb", "inl")} Ich habe typografische Anführungszeichen („ “) durch normale ersetzt. Am iPhone kannst du das unter Einstellungen → Allgemein → Tastatur → „Intelligente Interpunktion“ ausschalten.</p>`;
+  function errHtml(res) {
+    const ex = PY.explain(res.type);
+    return `<div class="errbox" role="alert"><b>${esc(res.type)}${res.line ? ` in Zeile ${res.line}` : ""}</b>${res.msg ? `<code class="block">${esc(res.msg)}</code>` : ""}${ex ? `<p>${esc(ex)}</p>` : ""}</div>`;
+  }
+
+  async function withPython(statusEl, fn) {
+    if (!PY.loaded) statusEl.innerHTML = `<p class="loading" role="status"><span class="spin" aria-hidden="true"></span> Python wird geladen … beim ersten Mal ca. 14 MB, danach offline.</p>`;
+    try { await PY.ensure(); } catch (e) {
+      statusEl.innerHTML = `<div class="errbox" role="alert"><b>Python konnte nicht geladen werden.</b><p>Prüfe die Internetverbindung und versuch es noch einmal. (${esc(e.message || e)})</p></div>`;
+      return;
+    }
+    await fn();
+  }
+
+  // Code-Übung
+  function renderCode(box, ex, key, ui) {
+    const solved = !!S.solved[key];
+    const usesInput = /input\s*\(/.test(ex.starter + ex.solution);
+    box.innerHTML = `<h2>${esc(ex.h)}</h2><div class="prose task">${ex.task}</div>
+      ${solved ? `<p class="pill good">${icon("check")} Schon gelöst</p>` : ""}
+      <div id="edhost"></div>
+      ${usesInput ? `<label class="inlabel" for="ins">Eingaben für Ausführen <span class="muted">(eine pro Zeile)</span></label><textarea id="ins" class="ins" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(ui.ins != null ? ui.ins : ex.inputs || "")}</textarea>` : ""}
+      <div class="runrow">
+        <button class="btn ghost" data-act="run">${icon("play")} Ausführen</button>
+        <button class="btn" data-act="check">${icon("check")} Prüfen</button>
+      </div>
+      <div id="result" aria-live="polite"></div>
+      <div class="helprow">
+        <button class="link" data-act="hint">${icon("bulb", "inl")} Tipp ${Math.min((ui.hints || 0) + 1, ex.hints.length)}/${ex.hints.length}</button>
+        <button class="link" data-act="sol">${icon("eye", "inl")} Lösung zeigen</button>
+        <button class="link" data-act="reset">Neu anfangen</button>
+      </div>
+      <div id="hints">${(ex.hints || []).slice(0, ui.hints || 0).map((h, i) => `<p class="hint"><b>Tipp ${i + 1}:</b> ${esc(h)}</p>`).join("")}</div>
+      <div id="sol"></div>`;
+    const ed = makeEditor($("#edhost", box), { value: S.code[key] != null ? S.code[key] : ex.starter, onChange: (v) => { S.code[key] = v; save(); } });
+    const result = $("#result", box);
+    const ins = $("#ins", box);
+    if (ins) ins.addEventListener("input", () => { ui.ins = ins.value; });
+    const busy = (on) => $$(".runrow .btn", box).forEach((b) => { b.disabled = on; });
+    $('[data-act="run"]', box).addEventListener("click", () => withPython(result, async () => {
+      busy(true); result.innerHTML = `<p class="loading" role="status"><span class="spin" aria-hidden="true"></span> Läuft …</p>`;
+      const inputs = ins ? ins.value.split("\n").filter((l, i, a) => !(i === a.length - 1 && l === "")) : [];
+      const r = await PY.run(ed.get(), inputs, true);
+      busy(false);
+      result.innerHTML = `<p class="outlabel">Ausgabe</p>` + outHtml(r);
+      ed.mark(!r.res.ok ? r.res.line : 0);
+    }));
+    $('[data-act="check"]', box).addEventListener("click", () => withPython(result, async () => {
+      busy(true); result.innerHTML = `<p class="loading" role="status"><span class="spin" aria-hidden="true"></span> Wird geprüft …</p>`;
+      const c = await PY.check(ed.get(), ex);
+      busy(false); ui.tries = (ui.tries || 0) + 1;
+      if (c.pass) {
+        if (!S.solved[key]) { S.solved[key] = today(); save(); }
+        result.innerHTML = `<div class="fb good" role="status">${icon("check")} ${c.count === 1 ? "Test bestanden" : `Alle ${c.count} Tests bestanden`}. Stark!</div>${c.fixed ? quoteTip() : ""}`;
+        ed.mark(0);
+      } else {
+        result.innerHTML = failHtml(c);
+        ed.mark(c.kind === "error" ? c.res.line : 0);
+      }
+      updateNext();
+    }));
+    $('[data-act="hint"]', box).addEventListener("click", () => {
+      ui.hints = Math.min((ui.hints || 0) + 1, ex.hints.length);
+      $("#hints", box).innerHTML = ex.hints.slice(0, ui.hints).map((h, i) => `<p class="hint"><b>Tipp ${i + 1}:</b> ${esc(h)}</p>`).join("");
+      $('[data-act="hint"]', box).innerHTML = `${icon("bulb", "inl")} Tipp ${Math.min(ui.hints + 1, ex.hints.length)}/${ex.hints.length}`;
+    });
+    const showSol = () => {
+      ui.solShown = true;
+      const lines = ex.solution.split("\n");
+      $("#sol", box).innerHTML = `<div class="solution"><h3>Lösung, Zeile für Zeile</h3><ol class="sollines">${lines.map((l, i) => `<li><code>${esc(l) || "&nbsp;"}</code>${ex.explain && ex.explain[i] ? `<p>${esc(ex.explain[i])}</p>` : ""}</li>`).join("")}</ol>
+        <button class="btn ghost" data-act="take">Lösung in den Editor übernehmen</button></div>`;
+      $('[data-act="take"]', box).addEventListener("click", () => { ed.set(ex.solution); toast("Lösung übernommen. Tipp auf Prüfen."); });
+      updateNext();
+    };
+    $('[data-act="sol"]', box).addEventListener("click", () => {
+      if (ui.solShown) return;
+      if (!ui.tries && !ui.solAsk) {
+        ui.solAsk = true;
+        $("#sol", box).innerHTML = `<div class="note">Versuch es zuerst selbst, mit einem Tipp oder einmal Prüfen. Du lernst mehr dabei. <button class="link" data-act="solnow">Trotzdem zeigen</button></div>`;
+        $('[data-act="solnow"]', box).addEventListener("click", showSol);
+        return;
+      }
+      showSol();
+    });
+    $('[data-act="reset"]', box).addEventListener("click", () => { ed.set(ex.starter); result.innerHTML = ""; toast("Startcode wiederhergestellt."); });
+    if (ui.solShown) showSol();
+  }
+
+  function failHtml(c) {
+    const inp = c.test && c.test.in && c.test.in.length ? `<p class="small">Testeingaben: ${c.test.in.map((v) => `<code>${esc(v)}</code>`).join(", ")}</p>` : "";
+    if (c.kind === "need") return `<div class="fb bad" role="status">${icon("x")} ${esc(c.msg)}</div>`;
+    if (c.kind === "error") return `<div class="fb bad" role="status">${icon("x")} Test ${c.nr} bricht mit einem Fehler ab.</div>${inp}${errHtml(c.res)}${c.fixed ? quoteTip() : ""}`;
+    if (c.kind === "check") return `<div class="fb bad" role="status">${icon("x")} Test ${c.nr}: ${esc(c.msg)}</div>${inp}`;
+    const gl = c.got.split("\n"), wl = c.want.split("\n");
+    let li = 0; while (li < Math.max(gl.length, wl.length) && gl[li] === wl[li]) li++;
+    return `<div class="fb bad" role="status">${icon("x")} Test ${c.nr}: Die Ausgabe weicht in Zeile ${li + 1} ab.</div>${inp}
+      <div class="cmpout"><div><p class="outlabel">Erwartet</p><pre class="outbox">${esc(c.want) || "(leer)"}</pre></div><div><p class="outlabel">Dein Programm</p><pre class="outbox">${esc(c.got) || "(keine Ausgabe)"}</pre></div></div>
+      ${wl[li] != null && gl[li] != null && wl[li].toLowerCase() === gl[li].toLowerCase() ? `<p class="note small">Achte auf Groß- und Kleinschreibung.</p>` : ""}
+      ${wl[li] != null && gl[li] != null && wl[li].replace(/\s/g, "") === gl[li].replace(/\s/g, "") ? `<p class="note small">Achte auf Leerzeichen.</p>` : ""}${c.fixed ? quoteTip() : ""}`;
+  }
+
+  // ---------- Spielwiese ----------
+  function rPlay() {
+    app.innerHTML = `<header class="top"><h1>Spielwiese</h1></header>
+      <p class="muted">Probier hier frei Python aus. Dein Code bleibt gespeichert.</p>
+      <div id="edhost"></div>
+      <label class="inlabel" for="ins">Eingaben für input() <span class="muted">(eine pro Zeile)</span></label>
+      <textarea id="ins" class="ins" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(S.playIn || "")}</textarea>
+      <div class="runrow"><button class="btn" data-act="run">${icon("play")} Ausführen</button><button class="btn ghost" data-act="stop">${icon("stop")} Stopp</button></div>
+      <div id="result" aria-live="polite"></div>`;
+    const ed = makeEditor($("#edhost"), { value: S.play || '# Probier etwas aus, z. B.:\nfor i in range(1, 4):\n    print(f"Schicht {i}")\n', onChange: (v) => { S.play = v; save(); }, label: "Python-Code der Spielwiese" });
+    const ins = $("#ins"), result = $("#result");
+    ins.addEventListener("input", () => { S.playIn = ins.value; save(); });
+    $('[data-act="run"]').addEventListener("click", () => withPython(result, async () => {
+      $('[data-act="run"]').disabled = true;
+      result.innerHTML = `<p class="loading" role="status"><span class="spin" aria-hidden="true"></span> Läuft …</p>`;
+      const inputs = ins.value ? ins.value.replace(/\n$/, "").split("\n") : [];
+      const r = await PY.run(ed.get(), inputs, true);
+      $('[data-act="run"]').disabled = false;
+      result.innerHTML = `<p class="outlabel">Ausgabe</p>` + outHtml(r);
+      ed.mark(!r.res.ok ? r.res.line : 0);
+    }));
+    $('[data-act="stop"]').addEventListener("click", () => { PY.stop(); $('[data-act="run"]').disabled = false; result.innerHTML = `<p class="muted">Gestoppt.</p>`; });
+  }
+
+  // ---------- Wiederholen ----------
+  function cardStep(id) { const [lid, i] = id.split(":"); const x = findLesson(lid); return x ? { x, st: x.l.schritte[Number(i)] } : null; }
+  function rReview() {
+    const due = dueCards().filter((id) => cardStep(id));
+    const total = Object.keys(S.cards).length;
+    const t = today();
+    const next = Object.values(S.cards).map((c) => c.due).filter((d) => d > t).sort()[0];
+    app.innerHTML = `<header class="top"><h1>Wiederholen</h1></header>
+      <p class="muted">Fragen aus fertigen Lektionen kommen nach 1, 3, 7, 21 und 60 Tagen wieder. Wer falsch antwortet, fängt bei 1 Tag neu an.</p>
+      <div class="card stack">
+        <p><b class="big">${due.length}</b> fällig heute · ${total} Karten insgesamt</p>
+        ${due.length ? `<button class="btn" data-act="start">${icon("cards")} Wiederholung starten</button>` : `<p class="muted small">${total ? `Nichts fällig. Nächste Karte am ${next ? next.split("-").reverse().join(".") : "–"}.` : "Noch keine Karten. Schließ eine Lektion ab, dann landen ihre Quizfragen hier."}</p>`}
+      </div>`;
+    const b = $('[data-act="start"]'); if (b) b.addEventListener("click", () => go("reviewRun", { queue: shuffle(due).slice(0, 15), i: 0, right: 0, ui: {} }));
+  }
+  function rReviewRun() {
+    const id = view.queue[view.i];
+    if (!id) {
+      app.innerHTML = `<section class="done-screen"><div class="badge" aria-hidden="true">${icon("check")}</div><h2>Wiederholung fertig</h2><p class="muted">${view.right} von ${view.queue.length} richtig.</p><button class="btn" data-go="home">Zur Startseite</button></section>`;
+      bindCommon(); return;
+    }
+    const cs = cardStep(id);
+    const ui = view.ui[id] || (view.ui[id] = {});
+    app.innerHTML = `<header class="lhead"><button class="iconbtn" data-act="close" aria-label="Wiederholung beenden">${icon("back")}</button>
+      <div class="grow"><p class="eyebrow dark">Karte ${view.i + 1} von ${view.queue.length} · ${esc(cs.x.l.titel)}</p><div class="bar"><i style="width:${Math.round((view.i / view.queue.length) * 100)}%"></i></div></div></header>
+      <article class="step" id="step"></article>
+      <nav class="lnav"><button class="btn" data-act="next" disabled>Weiter</button></nav>`;
+    renderQuiz($("#step"), cs.st, ui, (allRight) => {
+      const c = S.cards[id];
+      if (allRight) { c.box = Math.min(c.box + 1, BOX_DAYS.length - 1); view.right++; } else c.box = 0;
+      c.due = addDays(today(), BOX_DAYS[c.box]); save();
+      $('[data-act="next"]').disabled = false;
+    });
+    if (ui.checked) $('[data-act="next"]').disabled = false;
+    $('[data-act="close"]').addEventListener("click", () => go("review"));
+    $('[data-act="next"]').addEventListener("click", () => { view.i++; render(); window.scrollTo(0, 0); });
+  }
+
+  // ---------- Mehr ----------
+  function rMore() {
+    app.innerHTML = `<header class="top"><h1>Mehr</h1></header>
+      <h2 class="sec">Wochenziel</h2>
+      <div class="card"><label for="goal" class="block">Minuten pro Woche</label>
+        <select id="goal" class="sel">${[30, 60, 90, 120, 180, 240].map((m) => `<option value="${m}" ${S.goal === m ? "selected" : ""}>${m} Minuten (${(m / 60).toLocaleString("de-DE")} h)</option>`).join("")}</select></div>
+      <h2 class="sec">Offline</h2>
+      <div class="card stack"><p class="small">Python wird beim ersten Ausführen geladen (ca. 14 MB). Lade es hier im WLAN vor, dann funktioniert alles auch ohne Internet.</p>
+        <button class="btn ghost" data-act="preload">${icon("down")} Python jetzt laden</button><div id="pl" aria-live="polite"></div></div>
+      <h2 class="sec">Sicherung</h2>
+      <div class="card stack"><p class="small">Dein Fortschritt liegt nur auf diesem Gerät. Sichere ihn ab und zu als Datei, z. B. in iCloud Drive.</p>
+        <button class="btn ghost" data-act="export">${icon("up")} Sicherung speichern</button>
+        <label class="btn ghost" for="imp">${icon("down")} Sicherung laden</label><input id="imp" type="file" accept="application/json,.json" class="sr-only"></div>
+      <h2 class="sec">Über Neuralworks</h2>
+      <div class="card stack small"><p>Lern-App für den Weg zum KI-Spezialisten. Ohne Konto, ohne Werbung, Daten bleiben auf dem Gerät.</p>
+        <p class="muted">Python im Browser: Pyodide 314.0.8 (Mozilla Public License 2.0). Schrift: Bricolage Grotesque (SIL Open Font License). Version 0.1</p></div>
+      <h2 class="sec">Zurücksetzen</h2>
+      <div class="card"><button class="btn danger" data-act="reset">${icon("trash")} Fortschritt löschen</button></div>`;
+    $("#goal").addEventListener("change", (e) => { S.goal = Number(e.target.value); save(); toast("Wochenziel gespeichert."); });
+    $('[data-act="preload"]').addEventListener("click", () => withPython($("#pl"), async () => { $("#pl").innerHTML = `<p class="pill good">${icon("check")} Python ist geladen und offline verfügbar.</p>`; }));
+    $('[data-act="export"]').addEventListener("click", exportData);
+    $("#imp").addEventListener("change", importData);
+    const rb = $('[data-act="reset"]');
+    rb.addEventListener("click", () => {
+      if (rb.dataset.armed) { localStorage.removeItem(KEY); S = fresh(); save(); toast("Fortschritt gelöscht."); go("home"); return; }
+      rb.dataset.armed = "1"; rb.innerHTML = `${icon("trash")} Wirklich alles löschen? Nochmal tippen`;
+      setTimeout(() => { if (rb.isConnected) { delete rb.dataset.armed; rb.innerHTML = `${icon("trash")} Fortschritt löschen`; } }, 5000);
+    });
+  }
+
+  async function exportData() {
+    const name = `neuralworks-sicherung-${today()}.json`;
+    const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+    const file = new File([blob], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Neuralworks-Sicherung" }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("Sicherung gespeichert.");
+  }
+  function importData(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || d.v !== 1 || typeof d.done !== "object") throw new Error("Keine Neuralworks-Sicherung");
+        S = Object.assign(fresh(), d); save(); toast("Sicherung geladen."); go("home");
+      } catch (err) { toast("Diese Datei ist keine gültige Neuralworks-Sicherung."); }
+    };
+    r.readAsText(f);
+    e.target.value = "";
+  }
+
+  // ---------- Start ----------
+  window.addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  window.NWAPP = { go, openLesson, state: () => S };
+  go("home");
+})();

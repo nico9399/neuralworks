@@ -1,0 +1,5 @@
+Pyodide 314.0.8 (https://pyodide.org, Quellcode: https://github.com/pyodide/pyodide)
+Lizenz: Mozilla Public License 2.0 (https://www.mozilla.org/en-US/MPL/2.0/)
+Die Dateien in diesem Ordner sind unverändert aus dem npm-Paket "pyodide@314.0.8" übernommen.
+Enthält CPython (Python Software Foundation License) und weitere Bestandteile mit eigenen Lizenzen,
+siehe https://github.com/pyodide/pyodide/blob/main/LICENSE
