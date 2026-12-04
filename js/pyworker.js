@@ -3,7 +3,7 @@
 import { loadPyodide } from "../vendor/pyodide/pyodide.mjs";
 
 const SETUP = `
-import builtins, traceback
+import builtins, traceback, os, shutil
 _nw_inputs = []
 _nw_echo = True
 
@@ -34,6 +34,11 @@ def _nw_run(code, inputs, echo, check):
     _nw_inputs = list(inputs)
     _nw_echo = echo
     g = {"__name__": "__main__"}
+    # Jeder Lauf bekommt einen leeren Ordner, damit Dateien aus früheren Läufen nichts verfälschen
+    os.chdir("/")
+    shutil.rmtree("/nw", ignore_errors=True)
+    os.makedirs("/nw")
+    os.chdir("/nw")
     try:
         exec(compile(code, "<code>", "exec"), g)
     except SystemExit:

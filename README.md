@@ -6,7 +6,7 @@ Lern-App für den Weg zum **KI-Spezialisten für Unternehmen**: Python ab null, 
 
 ## Was die App kann (Version 0.1)
 
-1. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 hat die ersten 3 Lektionen.
+1. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 ist komplett: 15 Lektionen von print() bis Dateien, mit dem Projekt „Schicht- und Überstunden-Rechner“ (Lektion 14 und 15).
 2. **Python im Browser** (Pyodide) mit Editor: Zeilennummern, automatische Einrückung, Tastenleiste für Sonderzeichen am Handy.
 3. **Automatische Prüfung** jeder Übung mit Testeingaben. Fehlermeldungen werden auf Deutsch erklärt, die Fehlerzeile wird markiert.
 4. **Tipps in 3 Stufen** und eine **Lösung mit Erklärung jeder Zeile**.
@@ -32,7 +32,8 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 | `js/py.js` | Python starten, ausführen, prüfen, Fehler erklären |
 | `js/pyworker.js` | Pyodide im Hintergrund-Thread (Endlosschleifen werden nach 6 s gestoppt) |
 | `data/stufen.js` | Die 8 Stufen |
-| `data/s1.js` | Lektionen der Stufe 1 |
+| `data/s1.js` | Stufe 1, Lektionen 1 bis 3 |
+| `data/s1b.js` | Stufe 1, Lektionen 4 bis 15 (Schleifen, Listen, Funktionen, Texte, Dictionaries, try, Module, Dateien, Projekt) |
 | `sw.js` | Offline-Cache. **Bei jeder Änderung `CACHE` hochzählen.** |
 | `vendor/pyodide/` | Pyodide 314.0.8, ca. 13,5 MB, wird erst beim ersten Ausführen geladen |
 
@@ -42,11 +43,10 @@ Eine Übung (`t: "code"`) hat Aufgabe, Startcode, Tests (`in` = Eingaben, `out` 
 
 ## Offen
 
-1. Stufe 1 fertig machen (ca. 15 Lektionen: Schleifen, Listen, Funktionen, Dateien) plus Projekt „Schicht- und Überstunden-Rechner“
-2. Logo und App-Symbol über Canva (das jetzige Symbol ist ein Platzhalter)
-3. Portfolio-Export (Projekt als Datei mit README für GitHub)
-4. Fallstudien „KI im Betrieb“, Zertifikats-Training, Stand-Datum je Lektion
-5. Stufen 2 bis 8
+1. Logo und App-Symbol über Canva (das jetzige Symbol ist ein Platzhalter)
+2. Portfolio-Export (Projekt als Datei mit README für GitHub)
+3. Fallstudien „KI im Betrieb“, Zertifikats-Training, Stand-Datum je Lektion
+4. Stufen 2 bis 8
 
 ## Lizenzen
 
