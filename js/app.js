@@ -328,8 +328,10 @@
 
   function outHtml(r) {
     let h = "";
+    const imgs = (r.res && r.res.imgs) || [];
     if (r.out) h += `<pre class="outbox">${esc(r.out)}</pre>`;
-    else if (r.res.ok) h += `<pre class="outbox muted">(keine Ausgabe)</pre>`;
+    else if (r.res.ok && !imgs.length) h += `<pre class="outbox muted">(keine Ausgabe)</pre>`;
+    imgs.forEach((im, i) => { h += `<figure class="plot"><img src="data:image/png;base64,${im.png}" alt="${esc(im.titel ? "Diagramm: " + im.titel : `Diagramm ${i + 1} aus deinem Programm`)}"></figure>`; });
     if (!r.res.ok && r.res.type !== "Abgebrochen") h += errHtml(r.res);
     if (r.fixedQuotes) h += quoteTip();
     return h;
@@ -340,6 +342,11 @@
     return `<div class="errbox" role="alert"><b>${esc(res.type)}${res.line ? ` in Zeile ${res.line}` : ""}</b>${res.msg ? `<code class="block">${esc(res.msg)}</code>` : ""}${ex ? `<p>${esc(ex)}</p>` : ""}</div>`;
   }
 
+  const PKG_INFO = { pandas: "pandas (ca. 9 MB)", numpy: "numpy (ca. 3 MB)", matplotlib: "matplotlib für Diagramme (ca. 8 MB)" };
+  PY.onLoading = (pkgs) => {
+    const el = $(".loading");
+    if (el) el.innerHTML = `<span class="spin" aria-hidden="true"></span> Lade ${pkgs.map((p) => PKG_INFO[p] || p).join(" und ")} … nur beim ersten Mal, danach offline.`;
+  };
   async function withPython(statusEl, fn) {
     if (!PY.loaded) statusEl.innerHTML = `<p class="loading" role="status"><span class="spin" aria-hidden="true"></span> Python wird geladen … beim ersten Mal ca. 14 MB, danach offline.</p>`;
     try { await PY.ensure(); } catch (e) {
@@ -551,7 +558,7 @@
         <label class="btn ghost" for="imp">${icon("down")} Sicherung laden</label><input id="imp" type="file" accept="application/json,.json" class="sr-only"></div>
       <h2 class="sec">Über Neuralworks</h2>
       <div class="card stack small"><p>Lern-App für den Weg zum KI-Spezialisten. Ohne Konto, ohne Werbung, Daten bleiben auf dem Gerät.</p>
-        <p class="muted">Python im Browser: Pyodide 314.0.8 (Mozilla Public License 2.0). Schrift: Bricolage Grotesque (SIL Open Font License). Version 0.2</p></div>
+        <p class="muted">Python im Browser: Pyodide 314.0.8 (Mozilla Public License 2.0). Schrift: Bricolage Grotesque (SIL Open Font License). Version 0.3</p></div>
       <h2 class="sec">Zurücksetzen</h2>
       <div class="card"><button class="btn danger" data-act="reset">${icon("trash")} Fortschritt löschen</button></div>`;
     $("#goal").addEventListener("change", (e) => { S.goal = Number(e.target.value); save(); toast("Wochenziel gespeichert."); });

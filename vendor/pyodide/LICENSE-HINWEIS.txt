@@ -3,3 +3,9 @@ Lizenz: Mozilla Public License 2.0 (https://www.mozilla.org/en-US/MPL/2.0/)
 Die Dateien in diesem Ordner sind unverändert aus dem npm-Paket "pyodide@314.0.8" übernommen.
 Enthält CPython (Python Software Foundation License) und weitere Bestandteile mit eigenen Lizenzen,
 siehe https://github.com/pyodide/pyodide/blob/main/LICENSE
+
+Zusatzpakete (unverändert von https://cdn.jsdelivr.net/pyodide/v314.0.8/full/, Prüfsummen laut pyodide-lock.json):
+pandas (BSD-3-Clause), numpy (BSD-3-Clause), matplotlib (Matplotlib License, PSF-basiert),
+contourpy (BSD-3-Clause), cycler (BSD-3-Clause), fonttools (MIT), kiwisolver (BSD-3-Clause),
+pillow (MIT-CMU), pyparsing (MIT), packaging (Apache-2.0/BSD-2-Clause), python-dateutil (Apache-2.0/BSD-3-Clause),
+pytz (MIT), six (MIT). Lizenztexte liegen jeweils in den .whl-Dateien.

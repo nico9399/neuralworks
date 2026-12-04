@@ -12,7 +12,11 @@
         if (d.type === "ready") { resolve(); return; }
         if (d.type === "fail") { reject(new Error(d.msg)); return; }
         const p = pending.get(d.id);
-        if (p) { pending.delete(d.id); clearTimeout(p.timer); p.resolve(d); }
+        if (!p) return;
+        // Beim Nachladen von Zusatzpaketen läuft das Zeitlimit nicht
+        if (d.phase === "loading") { clearTimeout(p.timer); if (PY.onLoading) PY.onLoading(d.pkgs); return; }
+        if (d.phase === "loaded") { p.timer = setTimeout(p.onTimeout, TIMEOUT); return; }
+        pending.delete(d.id); clearTimeout(p.timer); p.resolve(d);
       };
       worker.onerror = (e) => { reject(new Error(e.message || "Python konnte nicht geladen werden.")); };
     });
@@ -39,12 +43,12 @@
     await PY.ensure();
     const id = ++seq;
     return new Promise((resolve) => {
-      const timer = setTimeout(() => {
+      const onTimeout = () => {
         pending.delete(id);
         kill();
         resolve({ res: { ok: false, type: "Zeitlimit", msg: `Dein Programm lief länger als ${TIMEOUT / 1000} Sekunden und wurde gestoppt.` }, out: "" });
-      }, TIMEOUT);
-      pending.set(id, { resolve, timer });
+      };
+      pending.set(id, { resolve, onTimeout, timer: setTimeout(onTimeout, TIMEOUT) });
       worker.postMessage({ id, code, inputs: inputs || [], echo: !!echo, check: check || null });
     });
   };
@@ -78,6 +82,7 @@
     IndexError: "Ein Index liegt außerhalb der Liste. Denk daran: Python zählt ab 0.",
     KeyError: "Diesen Schlüssel gibt es im Dictionary nicht.",
     AttributeError: "Diese Methode oder Eigenschaft gibt es für diesen Typ nicht.",
+    LadeFehler: "Ein Zusatzpaket ließ sich nicht laden. Prüfe die Internetverbindung und versuch es noch einmal.",
     Zeitlimit: "Vermutlich eine Endlosschleife: Prüfe, ob sich die Bedingung deiner while-Schleife irgendwann ändert."
   };
   PY.explain = (type) => ERR[type] || "";
