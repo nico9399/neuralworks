@@ -1,8 +1,8 @@
 // Offline-Cache. Bei JEDER Änderung an App-Dateien die Versionsnummer hochzählen.
-const CACHE = "neuralworks-v5";
+const CACHE = "neuralworks-v6";
 const PYODIDE = "neuralworks-pyodide-314.0.8";
 const FILES = ["./", "index.html", "styles.css", "manifest.json", "js/app.js", "js/py.js", "js/pyworker.js",
-  "data/stufen.js", "data/s1.js", "data/s1b.js", "data/s2.js", "data/dateien.mjs", "fonts/bricolage.woff2", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+  "data/stufen.js", "data/s1.js", "data/s1b.js", "data/s2.js", "data/s3.js", "data/dateien.mjs", "data/uebungski.py", "data/uebung_dotenv.py", "fonts/bricolage.woff2", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== PYODIDE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

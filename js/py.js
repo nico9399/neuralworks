@@ -82,6 +82,10 @@
     IndexError: "Ein Index liegt außerhalb der Liste. Denk daran: Python zählt ab 0.",
     KeyError: "Diesen Schlüssel gibt es im Dictionary nicht.",
     AttributeError: "Diese Methode oder Eigenschaft gibt es für diesen Typ nicht.",
+    JSONDecodeError: "Der Text ist kein gültiges JSON. KI-Antworten enthalten oft zusätzlichen Text. Prüfe mit print(), was genau zurückkam, und fang den Fehler mit try/except ab.",
+    ResponseError: "Die KI-Schnittstelle hat einen Fehler gemeldet. Status 404: Modell nicht vorhanden (am PC: ollama pull …). Status 503: Server ausgelastet, später noch einmal versuchen.",
+    ConnectionError: "Keine Verbindung zur KI. Am PC: Läuft Ollama? (Symbol in der Taskleiste oder im Terminal ollama serve)",
+    RequestError: "Die Anfrage ist unvollständig, z. B. fehlt model=\"…\".",
     LadeFehler: "Ein Zusatzpaket ließ sich nicht laden. Prüfe die Internetverbindung und versuch es noch einmal.",
     Zeitlimit: "Vermutlich eine Endlosschleife: Prüfe, ob sich die Bedingung deiner while-Schleife irgendwann ändert."
   };
