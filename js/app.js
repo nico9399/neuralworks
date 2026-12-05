@@ -44,6 +44,9 @@
     down: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
     up: '<path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/>',
     trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+    up2: '<path d="M6 14.5 12 8.5l6 6"/>',
+    down2: '<path d="M6 9.5l6 6 6-6"/>',
+    book: '<path d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19v15H6.5a2 2 0 0 0-2 2z"/><path d="M4.5 20.5V5.5M8.5 7.5h6"/>',
     cards: '<rect x="3.5" y="6.5" width="13" height="13" rx="2"/><path d="M8 3.5h10.5a2 2 0 0 1 2 2V16"/>'
   };
   const icon = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -129,7 +132,7 @@
   // ---------- Lernpfad ----------
   function rPath() {
     app.innerHTML = `<header class="top"><h1>Lernpfad</h1></header>
-      <p class="muted">8 Stufen bis zum KI-Spezialisten. Jede Stufe endet mit einem Projekt für dein Portfolio.</p>
+      <p class="muted">Neu bei Python? Fang mit Stufe 0 an, dort brauchst du kein Vorwissen. Danach führen 8 Stufen zum KI-Spezialisten.</p>
       ${stufen.map((s) => {
         const ls = lessonsOf(s.id);
         const done = ls.filter((l) => S.done[l.id]).length;
@@ -137,6 +140,7 @@
           <div class="stufe-h"><span class="num" aria-hidden="true">${s.nr}</span><div class="grow"><h2>${esc(s.titel)}</h2><p class="muted small">${esc(s.kurz)} · ${esc(s.zeit)}</p></div>
           ${ls.length ? `<span class="chip">${done}/${ls.length}</span>` : `<span class="chip">${icon("lock")} folgt</span>`}</div>
           <p class="small">${esc(s.ziel)} <span class="muted">Projekt: ${esc(s.projekt)}.</span></p>
+          ${s.hinweis ? `<p class="note small">${esc(s.hinweis)}</p>` : ""}
           ${ls.length ? `<ul class="lessons">${ls.map((l, i) => {
             const st = S.done[l.id] ? "done" : S.pos[l.id] != null ? "run" : "";
             return `<li><button class="lrow" data-open="${l.id}"><span class="dot ${st}" aria-hidden="true">${st === "done" ? icon("check") : i + 1}</span><span class="grow"><b>${esc(l.titel)}</b><span class="block muted small">${l.schritte.length} Schritte · ca. ${l.min} min${st === "run" ? " · begonnen" : ""}${st === "done" ? " · fertig" : ""}</span></span>${icon("chev", "chev")}</button></li>`;
@@ -178,8 +182,12 @@
       </nav>`;
     const box = $("#step");
     if (st.t === "text") box.innerHTML = `<h2>${esc(st.h)}</h2><div class="prose">${st.html}</div>`;
+    if (st.t === "pick") renderPick(box, st, ui);
+    if (st.t === "gap") renderGap(box, st, ui);
+    if (st.t === "order") renderOrder(box, st, ui);
     if (st.t === "code") renderCode(box, st, exKey(L.id, view.step), ui);
     if (st.t === "quiz") renderQuiz(box, st, ui, () => updateNext());
+    bindGlossary(box);
     $('[data-act="close"]').addEventListener("click", () => { PY.stop(); go("path"); });
     $('[data-act="prev"]').addEventListener("click", () => moveStep(-1));
     $('[data-act="next"]').addEventListener("click", () => moveStep(1));
@@ -190,6 +198,8 @@
     const L = findLesson(view.lid).l; const st = L.schritte[view.step]; const ui = view.ui[view.step] || {};
     if (st.t === "code") return !!(S.solved[exKey(L.id, view.step)] || ui.solShown);
     if (st.t === "quiz") return !!ui.checked;
+    if (st.t === "pick") return ui.correct != null;
+    if (st.t === "gap" || st.t === "order") return !!(ui.correct || ui.solShown);
     return true;
   }
   function updateNext() {
@@ -201,7 +211,11 @@
     if (hint) hint.remove();
     if (!ok) {
       const p = document.createElement("p"); p.id = "nexthint"; p.className = "muted small center";
-      p.textContent = st.t === "code" ? "Weiter geht es, wenn die Prüfung bestanden ist oder du dir die Lösung angesehen hast." : "Wähle deine Antworten und tippe auf Antworten prüfen.";
+      p.textContent = { code: "Weiter geht es, wenn die Prüfung bestanden ist oder du dir die Lösung angesehen hast.",
+        quiz: "Wähle deine Antworten und tippe auf Antworten prüfen.",
+        pick: "Tippe die richtige Antwort an. Falsch ist nicht schlimm, du darfst nochmal.",
+        gap: "Fülle die Lücke und tippe auf Prüfen. Wenn du hängst: Tipp oder Lösung.",
+        order: "Bring die Zeilen in die richtige Reihenfolge und tippe auf Prüfen." }[st.t] || "";
       $(".lnav").after(p);
     }
   }
@@ -271,6 +285,147 @@
       onChecked(ui.allRight);
       const fb = $(".fb", box); if (fb) fb.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
+  }
+
+  // ---------- Leichte Übungsarten (Stufe 0): antippen, Lücke füllen, Reihenfolge ----------
+  // Gemeinsame Hilfe: Tipps in Stufen und Lösung zum Aufklappen
+  function helpBlock(box, st, ui, solHtml, onSol) {
+    const hints = st.hints || [];
+    const wrap = $(".help", box); if (!wrap) return;
+    bindGlossary(box);
+    const draw = () => {
+      wrap.innerHTML = `<div class="helprow">
+          ${hints.length ? `<button class="link" data-act="hint" ${(ui.hints || 0) >= hints.length ? "disabled" : ""}>${icon("bulb", "inl")} Tipp ${Math.min((ui.hints || 0) + 1, hints.length)}/${hints.length}</button>` : ""}
+          ${solHtml && !ui.correct ? `<button class="link" data-act="sol">${icon("eye", "inl")} Lösung zeigen</button>` : ""}
+        </div>
+        <div>${hints.slice(0, ui.hints || 0).map((h, i) => `<p class="hint"><b>Tipp ${i + 1}:</b> ${esc(h)}</p>`).join("")}</div>
+        ${ui.solShown && solHtml ? `<div class="solution"><h3>Lösung</h3>${solHtml}</div>` : ""}`;
+      const hb = $('[data-act="hint"]', wrap);
+      if (hb) hb.addEventListener("click", () => { ui.hints = Math.min((ui.hints || 0) + 1, hints.length); draw(); });
+      const sb = $('[data-act="sol"]', wrap);
+      if (sb) sb.addEventListener("click", () => { ui.solShown = true; draw(); onSol && onSol(); updateNext(); });
+    };
+    draw();
+  }
+  const normQ = (s) => String(s).replace(/[„“”″]/g, '"').replace(/[‚‘’′]/g, "'").replace(/\s+/g, " ").trim();
+  const reduce = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
+  // "Was kommt raus?" – eine Antwort antippen. Falsche Antwort: Erklärung, nochmal versuchen.
+  function renderPick(box, st, ui) {
+    if (!ui.order) ui.order = st.fix ? st.opts.map((_, i) => i) : shuffle(st.opts.map((_, i) => i));
+    if (!ui.tried) ui.tried = [];
+    box.innerHTML = `<h2>${esc(st.h)}</h2><div class="prose">${st.html}</div>
+      <div class="opts" role="group" aria-label="Antworten">${ui.order.map((oi) => {
+        const o = st.opts[oi]; const tried = ui.tried.includes(oi); const right = ui.correct === oi;
+        return `<button class="opt pick${tried ? " bad" : ""}${right ? " ok" : ""}" data-oi="${oi}" ${tried || ui.correct != null ? "disabled" : ""}>
+          <span class="grow"><span class="otext${st.mono ? " mono" : ""}">${esc(o[0])}</span>
+          ${tried ? `<span class="verdict">${icon("x", "inl")} Nicht ganz</span><span class="why">${esc(o[2] || "")}</span>` : ""}
+          ${right ? `<span class="verdict">${icon("check", "inl")} Richtig</span><span class="why">${esc(o[2] || "")}</span>` : ""}</span></button>`;
+      }).join("")}</div>
+      <div class="pfb" aria-live="polite">${ui.correct != null ? `<div class="fb good">${icon("check")} ${ui.tried.length ? "Geschafft." : "Richtig, gleich beim ersten Mal!"}</div>` : ui.tried.length ? `<p class="muted small">Lies die Erklärung und tippe eine andere Antwort an.</p>` : ""}</div>
+      <div class="help"></div>`;
+    $$(".opt.pick", box).forEach((b) => b.addEventListener("click", () => {
+      const oi = Number(b.dataset.oi);
+      if (st.opts[oi][1]) ui.correct = oi; else ui.tried.push(oi);
+      renderPick(box, st, ui); updateNext();
+      const t = $(`[data-oi="${oi}"]`, box); if (t) { t.scrollIntoView({ block: "nearest", behavior: reduce() }); }
+      const fb = $(".pfb", box); if (fb) fb.setAttribute("tabindex", "-1");
+    }));
+    helpBlock(box, st, ui, null);
+  }
+
+  // Lücke füllen: Code mit ___-Feldern, jedes Feld ein Wort oder Zeichen
+  function renderGap(box, st, ui) {
+    if (!ui.vals) ui.vals = st.answers.map(() => "");
+    const parts = st.code.split("___");
+    let html = esc(parts[0]);
+    for (let i = 1; i < parts.length; i++) {
+      const a = st.answers[i - 1]; const w = Math.max(2, ...a.map((x) => x.length)) + 1;
+      const state = ui.checked ? (ui.ok && ui.ok[i - 1] ? " ok" : " bad") : "";
+      html += `<input class="gapin${state}" data-gi="${i - 1}" value="${esc(ui.vals[i - 1])}" style="width:${w + 1}ch" aria-label="Lücke ${i} von ${parts.length - 1}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" ${ui.correct ? "readonly" : ""}>` + esc(parts[i]);
+    }
+    const solHtml = `<pre><code>${esc(st.code.split("___").reduce((s, p, i) => s + (i ? st.answers[i - 1][0] : "") + p, ""))}</code></pre>${st.explain ? `<p>${esc(st.explain)}</p>` : ""}`;
+    box.innerHTML = `<h2>${esc(st.h)}</h2><div class="prose task">${st.task}</div>
+      <pre class="gapcode"><code>${html}</code></pre>
+      ${ui.correct ? "" : `<button class="btn" data-act="gcheck">${icon("check")} Prüfen</button>`}
+      <div class="gfb" aria-live="polite">${ui.correct ? `<div class="fb ${ui.solShown ? "neutral" : "good"}">${icon("check")} ${ui.solShown ? "Lösung eingesetzt. Schau sie dir in Ruhe an." : "Richtig!"}</div>${st.out != null ? `<p class="outlabel">Das zeigt der Computer an</p><pre class="outbox">${esc(st.out)}</pre>` : ""}${st.explain ? `<p class="small">${esc(st.explain)}</p>` : ""}` : ui.checked ? `<div class="fb bad">${icon("x")} Noch nicht ganz. Die rot markierte Lücke stimmt noch nicht.</div>${ui.tries >= 2 && !(ui.hints) ? `<p class="muted small">Tipp: Unten gibt es Hilfe.</p>` : ""}` : ""}</div>
+      <div class="help"></div>`;
+    $$(".gapin", box).forEach((inp) => {
+      inp.addEventListener("input", () => { ui.vals[Number(inp.dataset.gi)] = inp.value; if (ui.checked) { ui.checked = false; inp.classList.remove("bad", "ok"); } });
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const b = $('[data-act="gcheck"]', box); if (b) b.click(); } });
+    });
+    const gb = $('[data-act="gcheck"]', box);
+    if (gb) gb.addEventListener("click", () => {
+      ui.tries = (ui.tries || 0) + 1;
+      ui.ok = st.answers.map((a, i) => a.some((x) => normQ(x) === normQ(ui.vals[i])));
+      ui.checked = true; ui.correct = ui.ok.every(Boolean);
+      renderGap(box, st, ui); updateNext();
+      if (!ui.correct) { const bad = $(".gapin.bad", box); if (bad) bad.focus(); }
+      else { const fb = $(".gfb", box); fb.scrollIntoView({ block: "nearest", behavior: reduce() }); }
+    });
+    helpBlock(box, st, ui, solHtml, () => { ui.vals = st.answers.map((a) => a[0]); ui.correct = true; ui.checked = true; ui.ok = st.answers.map(() => true); renderGap(box, st, ui); });
+  }
+
+  // Reihenfolge: Zeilen mit Pfeil-Knöpfen sortieren (kein Ziehen nötig, klappt mit Daumen und Tastatur)
+  function renderOrder(box, st, ui) {
+    if (!ui.cur) {
+      let o; do { o = shuffle(st.lines.map((_, i) => i)); } while (st.lines.length > 1 && o.every((v, i) => v === i));
+      ui.cur = o;
+    }
+    const n = ui.cur.length;
+    const solHtml = `<ol class="ordsol">${st.lines.map((l) => `<li><span class="${st.mono ? "mono" : ""}">${esc(l)}</span></li>`).join("")}</ol>${st.explain ? `<p>${esc(st.explain)}</p>` : ""}`;
+    box.innerHTML = `<h2>${esc(st.h)}</h2><div class="prose task">${st.task}</div>
+      <ol class="ordlist" aria-label="Zeilen in Reihenfolge">${ui.cur.map((li, pos) => {
+        const state = ui.checked ? (li === pos ? " ok" : " bad") : "";
+        return `<li class="orow${state}"><span class="onum" aria-hidden="true">${pos + 1}</span><span class="grow otext${st.mono ? " mono" : ""}">${esc(st.lines[li])}</span>
+          ${ui.correct ? "" : `<span class="omove"><button class="iconbtn sm" data-mv="${pos}" data-d="-1" aria-label="${esc(st.lines[li])} nach oben" ${pos === 0 ? "disabled" : ""}>${icon("up2")}</button><button class="iconbtn sm" data-mv="${pos}" data-d="1" aria-label="${esc(st.lines[li])} nach unten" ${pos === n - 1 ? "disabled" : ""}>${icon("down2")}</button></span>`}</li>`;
+      }).join("")}</ol>
+      ${ui.correct ? "" : `<button class="btn" data-act="ocheck">${icon("check")} Prüfen</button>`}
+      <div class="ofb" aria-live="polite">${ui.correct ? `<div class="fb ${ui.solShown ? "neutral" : "good"}">${icon("check")} ${ui.solShown ? "Lösung eingesetzt. Schau sie dir in Ruhe an." : "Richtige Reihenfolge!"}</div>${st.out != null ? `<p class="outlabel">Das zeigt der Computer an</p><pre class="outbox">${esc(st.out)}</pre>` : ""}${st.explain ? `<p class="small">${esc(st.explain)}</p>` : ""}` : ui.checked ? `<div class="fb bad">${icon("x")} ${ui.cur.filter((v, i) => v === i).length} von ${n} Zeilen stehen schon richtig (grün). Verschiebe die roten.</div>` : ""}</div>
+      <div class="help"></div>`;
+    $$("[data-mv]", box).forEach((b) => b.addEventListener("click", () => {
+      const p = Number(b.dataset.mv), d = Number(b.dataset.d), q = p + d;
+      [ui.cur[p], ui.cur[q]] = [ui.cur[q], ui.cur[p]]; ui.checked = false;
+      renderOrder(box, st, ui);
+      const again = $(`[data-mv="${q}"][data-d="${d}"]`, box) || $(`[data-mv="${q}"]`, box); if (again) again.focus();
+    }));
+    const ob = $('[data-act="ocheck"]', box);
+    if (ob) ob.addEventListener("click", () => {
+      ui.checked = true; ui.correct = ui.cur.every((v, i) => v === i);
+      renderOrder(box, st, ui); updateNext();
+      const fb = $(".ofb", box); fb.scrollIntoView({ block: "nearest", behavior: reduce() });
+    });
+    helpBlock(box, st, ui, solHtml, () => { ui.cur = st.lines.map((_, i) => i); ui.correct = true; ui.checked = true; renderOrder(box, st, ui); });
+  }
+
+  // ---------- Wörterbuch ----------
+  // In Texten: <button class="gl" data-g="schluessel">Wort</button>
+  function bindGlossary(root) {
+    $$(".gl[data-g]", root).forEach((b) => {
+      if (b.dataset.bound) return; b.dataset.bound = "1";
+      b.type = "button";
+      b.setAttribute("aria-haspopup", "dialog");
+      b.addEventListener("click", () => openGlossary(b.dataset.g, b));
+    });
+  }
+  function openGlossary(key, from) {
+    const g = (NW.GLOSSAR || {})[key]; if (!g) return;
+    const old = $("#glsheet"); if (old) old.remove();
+    const el = document.createElement("div");
+    el.id = "glsheet"; el.className = "sheet-wrap";
+    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="glh"><h3 id="glh">${esc(g.wort)}</h3><p>${esc(g.text)}</p>${g.bsp ? `<p class="small muted">Beispiel: <code>${esc(g.bsp)}</code></p>` : ""}<button class="btn" data-act="glclose">Verstanden</button></div>`;
+    document.body.appendChild(el);
+    const close = () => { el.remove(); document.removeEventListener("keydown", onKey); if (from) from.focus(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    el.addEventListener("click", (e) => { if (e.target === el) close(); });
+    $('[data-act="glclose"]', el).addEventListener("click", close);
+    $('[data-act="glclose"]', el).focus();
+  }
+  function rGlossary() {
+    const G = NW.GLOSSAR || {};
+    const keys = Object.keys(G).sort((a, b) => G[a].wort.localeCompare(G[b].wort, "de"));
+    return keys.map((k) => `<div class="glrow"><b>${esc(G[k].wort)}</b><p class="small">${esc(G[k].text)}</p></div>`).join("");
   }
 
   // ---------- Editor ----------
@@ -549,6 +704,8 @@
       <h2 class="sec">Wochenziel</h2>
       <div class="card"><label for="goal" class="block">Minuten pro Woche</label>
         <select id="goal" class="sel">${[30, 60, 90, 120, 180, 240].map((m) => `<option value="${m}" ${S.goal === m ? "selected" : ""}>${m} Minuten (${(m / 60).toLocaleString("de-DE")} h)</option>`).join("")}</select></div>
+      <h2 class="sec">Wörterbuch</h2>
+      <details class="card glbox"><summary><b>Fachwörter einfach erklärt</b></summary>${rGlossary()}</details>
       <h2 class="sec">Offline</h2>
       <div class="card stack"><p class="small">Python wird beim ersten Ausführen geladen (ca. 14 MB). Lade es hier im WLAN vor, dann funktioniert alles auch ohne Internet.</p>
         <button class="btn ghost" data-act="preload">${icon("down")} Python jetzt laden</button><div id="pl" aria-live="polite"></div></div>
@@ -558,7 +715,7 @@
         <label class="btn ghost" for="imp">${icon("down")} Sicherung laden</label><input id="imp" type="file" accept="application/json,.json" class="sr-only"></div>
       <h2 class="sec">Über Neuralworks</h2>
       <div class="card stack small"><p>Lern-App für den Weg zum KI-Spezialisten. Ohne Konto, ohne Werbung, Daten bleiben auf dem Gerät.</p>
-        <p class="muted">Python im Browser: Pyodide 314.0.8 (Mozilla Public License 2.0). Schrift: Bricolage Grotesque (SIL Open Font License). Version 0.3</p></div>
+        <p class="muted">Python im Browser: Pyodide 314.0.8 (Mozilla Public License 2.0). Schrift: Bricolage Grotesque (SIL Open Font License). Version 0.4</p></div>
       <h2 class="sec">Zurücksetzen</h2>
       <div class="card"><button class="btn danger" data-act="reset">${icon("trash")} Fortschritt löschen</button></div>`;
     $("#goal").addEventListener("change", (e) => { S.goal = Number(e.target.value); save(); toast("Wochenziel gespeichert."); });

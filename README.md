@@ -4,17 +4,20 @@ Lern-App für den Weg zum **KI-Spezialisten für Unternehmen**: Python ab null, 
 
 **Live:** https://nico9399.github.io/neuralworks/
 
-## Was die App kann (Version 0.3)
+## Was die App kann (Version 0.4)
 
-1. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 ist komplett: 15 Lektionen von print() bis Dateien, mit dem Projekt „Schicht- und Überstunden-Rechner“ (Lektion 14 und 15). Stufe 2 „Daten mit Python“ ist komplett: 12 Lektionen zu pandas, CSV, Bereinigen, SQL mit sqlite3 und Diagrammen mit matplotlib, mit dem Projekt „Produktionsbericht“.
-2. **Python im Browser** (Pyodide) mit pandas, numpy und matplotlib (werden erst beim ersten Import nachgeladen, Diagramme erscheinen als Bild) und Editor: Zeilennummern, automatische Einrückung, Tastenleiste für Sonderzeichen am Handy.
-3. **Automatische Prüfung** jeder Übung mit Testeingaben. Fehlermeldungen werden auf Deutsch erklärt, die Fehlerzeile wird markiert.
-4. **Tipps in 3 Stufen** und eine **Lösung mit Erklärung jeder Zeile**.
-5. **Quiz** mit 5 Aussagen, davon 1 bis 4 richtig, jede Aussage mit Begründung.
-6. **Wiederholen**: Quizfragen kommen nach 1, 3, 7, 21 und 60 Tagen wieder.
-7. **Wochenziel** mit gemessener aktiver Lernzeit.
-8. **Spielwiese** zum freien Ausprobieren.
-9. **Sicherung** als JSON-Datei (Teilen-Menü am iPhone), Laden einer Sicherung.
+1. **Stufe 0 „Erste Schritte“** für echte Anfänger ohne Vorwissen: eine neue Sache pro Lektion, Beispiele aus Alltag und Produktion, viele Mini-Übungen. Probelektionen 1 und 2 sind fertig, 7 weitere folgen.
+2. **Leichte Übungsarten**: „Was kommt raus?“ antippen, Lücke füllen, Zeilen in die richtige Reihenfolge bringen. Jeweils mit Tipps und Lösung zum Aufklappen.
+3. **Wörterbuch**: unterstrichene Fachwörter antippen, Erklärung erscheint. Alle Wörter unter Mehr → Wörterbuch.
+4. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 ist komplett: 15 Lektionen von print() bis Dateien, mit dem Projekt „Schicht- und Überstunden-Rechner“ (Lektion 14 und 15). Stufe 2 „Daten mit Python“ ist komplett: 12 Lektionen zu pandas, CSV, Bereinigen, SQL mit sqlite3 und Diagrammen mit matplotlib, mit dem Projekt „Produktionsbericht“.
+5. **Python im Browser** (Pyodide) mit pandas, numpy und matplotlib (werden erst beim ersten Import nachgeladen, Diagramme erscheinen als Bild) und Editor: Zeilennummern, automatische Einrückung, Tastenleiste für Sonderzeichen am Handy.
+6. **Automatische Prüfung** jeder Übung mit Testeingaben. Fehlermeldungen werden auf Deutsch erklärt, die Fehlerzeile wird markiert.
+7. **Tipps in 3 Stufen** und eine **Lösung mit Erklärung jeder Zeile**.
+8. **Quiz** mit 5 Aussagen, davon 1 bis 4 richtig, jede Aussage mit Begründung.
+9. **Wiederholen**: Quizfragen kommen nach 1, 3, 7, 21 und 60 Tagen wieder.
+10. **Wochenziel** mit gemessener aktiver Lernzeit.
+11. **Spielwiese** zum freien Ausprobieren.
+12. **Sicherung** als JSON-Datei (Teilen-Menü am iPhone), Laden einer Sicherung.
 
 Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localStorage, Schlüssel `neuralworks-v1`).
 
@@ -31,7 +34,9 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 | `js/app.js` | App-Logik: Start, Lernpfad, Lektionen, Quiz, Wiederholen, Mehr |
 | `js/py.js` | Python starten, ausführen, prüfen, Fehler erklären |
 | `js/pyworker.js` | Pyodide im Hintergrund-Thread (Endlosschleifen werden nach 6 s gestoppt) |
-| `data/stufen.js` | Die 8 Stufen |
+| `data/stufen.js` | Stufe 0 und die 8 Stufen |
+| `data/s0.js` | Stufe 0, Probelektionen 1 und 2 |
+| `data/glossar.js` | Wörterbuch (Fachwörter einfach erklärt) |
 | `data/s1.js` | Stufe 1, Lektionen 1 bis 3 |
 | `data/s2.js` | Stufe 2, Lektionen 1 bis 12 (pandas, SQL, Diagramme, Projekt) |
 | `data/dateien.mjs` | Erfundene Übungsdaten (produktion.csv, maschinen.csv, rohdaten.csv), liegen bei jedem Lauf im Übungsordner |
@@ -44,12 +49,16 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 
 Eine Übung (`t: "code"`) hat Aufgabe, Startcode, Tests (`in` = Eingaben, `out` = erwartete Ausgabe oder `check` = Python-Ausdruck), optional `need` (Pflicht-Schreibweise), 3 Tipps, Lösung und für **jede Lösungszeile** eine Erklärung. Quizfragen haben immer 5 Aussagen mit 1 bis 4 richtigen, alle ähnlich lang, ohne Signalwörter nur bei falschen Aussagen.
 
+Leichte Übungsarten (Stufe 0): `pick` (eine richtige Antwort antippen, `opts` = [Text, richtig?, Erklärung]), `gap` (Code mit `___`, `answers` = erlaubte Antworten je Lücke, typografische Anführungszeichen zählen mit), `order` (`lines` in richtiger Reihenfolge, die App mischt sie). Fachwörter im Text: `<button class="gl" data-g="schluessel">Wort</button>` mit Eintrag in `data/glossar.js`.
+
 ## Offen
 
-1. Logo und App-Symbol über Canva (das jetzige Symbol ist ein Platzhalter)
-2. Portfolio-Export (Projekt als Datei mit README für GitHub)
-3. Fallstudien „KI im Betrieb“, Zertifikats-Training, Stand-Datum je Lektion
-4. Stufen 2 bis 8
+1. Stufe 0, Lektionen 3 bis 9 (Fehler lesen, Rechnen, Werte merken, Text oder Zahl, Nachfragen, Wenn-dann, Mini-Projekt), sobald die Probelektionen passen
+2. Stufe 1 vereinfachen: VBA-, C#- und Excel-Vergleiche raus, Lektionen 1 bis 3 als Wiederholung, mehr Mini-Übungen
+3. Logo und App-Symbol über Canva (das jetzige Symbol ist ein Platzhalter)
+4. Portfolio-Export (Projekt als Datei mit README für GitHub)
+5. Fallstudien „KI im Betrieb“, Zertifikats-Training, Stand-Datum je Lektion
+6. Stufen 3 bis 8 (Stufe 3 liegt als Pull Request bereit, pausiert)
 
 ## Lizenzen
 
