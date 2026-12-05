@@ -32,10 +32,19 @@ def _nw_err(e):
         msg = str(e)
     return {"ok": False, "type": type(e).__name__, "msg": msg, "line": line}
 
+_nw_env = dict(os.environ)
+
 def _nw_run(code, inputs, echo, check):
     global _nw_inputs, _nw_echo
+    import sys
     _nw_inputs = list(inputs)
     _nw_echo = echo
+    # Übungs-KI und dotenv bei jedem Lauf frisch laden (Übungs-Schalter zurücksetzen)
+    for m in ("ollama", "dotenv"):
+        sys.modules.pop(m, None)
+    # Umgebungsvariablen aus früheren Läufen entfernen
+    os.environ.clear()
+    os.environ.update(_nw_env)
     g = {"__name__": "__main__"}
     # Jeder Lauf bekommt einen leeren Ordner, damit Dateien aus früheren Läufen nichts verfälschen
     os.chdir("/")
@@ -100,6 +109,12 @@ const ready = (async () => {
   py.setStderr({ write: (buf) => { if (out.length < MAX_OUT) out += dec.decode(buf); else cut = true; return buf.length; } });
   py.runPython("import os\nos.environ['MPLBACKEND'] = 'Agg'");
   py.globals.set("_nw_dateien", py.toPy(DATEIEN));
+  // Übungs-KI (simuliert die Bibliothek ollama) und dotenv als Module bereitstellen
+  const [ki, denv] = await Promise.all(["../data/uebungski.py", "../data/uebung_dotenv.py"].map((f) => fetch(new URL(f, import.meta.url)).then((r) => { if (!r.ok) throw new Error(f + " fehlt"); return r.text(); })));
+  py.FS.mkdirTree("/nwlib");
+  py.FS.writeFile("/nwlib/ollama.py", ki);
+  py.FS.writeFile("/nwlib/dotenv.py", denv);
+  py.runPython("import sys\nsys.path.insert(0, '/nwlib')");
   py.runPython(SETUP);
   return py;
 })();
