@@ -1,4 +1,4 @@
-// Neuralworks – Stufe 0: Erste Schritte (ganz ohne Vorwissen)
+// Neuralworks – Stufe 0: Erste Schritte (ganz ohne Vorwissen), Lektionen 1 bis 9
 // Leichte Schritt-Typen zusätzlich zu text, code und quiz:
 //   pick  = „Was kommt raus?“ – eine Antwort antippen (opts: [Text, richtig?, Erklärung])
 //   gap   = Lücke füllen (code mit ___, answers: erlaubte Antworten je Lücke)
@@ -196,6 +196,786 @@ Schicht 1</pre>`,
           ["Die Klammern hinter print darf man weglassen.", false, "Die Klammern gehören dazu. Ohne sie gibt es eine Fehlermeldung."],
           ["Die Anführungszeichen erscheinen in der Ausgabe.", false, "Sie markieren nur den Text, angezeigt werden sie nicht."],
           ["Eine rote Fehlermeldung ist normal und hilft beim Finden des Fehlers.", true, "Genau. Auch Profis bekommen ständig Fehlermeldungen."]
+        ] }
+    ]
+  },
+  {
+    id: "s0-l3", titel: "Fehler sind deine Helfer", min: 12,
+    schritte: [
+      { t: "text", h: "Wie eine Störungsmeldung an der Maschine",
+        html: `<p>Wenn eine Maschine stehen bleibt, zeigt sie oft eine Störungsmeldung an. Zum Beispiel: <i>„Störung 12: Tür offen, Station 3“</i>. Da steht <b>was</b> los ist und <b>wo</b>.</p>
+<p>Eine <button class="gl" data-g="fehlermeldung">Fehlermeldung</button> in Python funktioniert genauso. Wenn der Computer eine Zeile nicht versteht, hört er auf und meldet sich. In der App sieht das so aus:</p>
+<div class="errbox"><b>SyntaxError in Zeile 2</b><p>Python versteht die Schreibweise nicht. Prüfe Klammern, Anführungszeichen und Doppelpunkte in dieser Zeile oder der Zeile davor.</p></div>
+<ul><li>Ganz oben steht die <b>Art</b> des Fehlers, hier <button class="gl" data-g="syntaxerror">SyntaxError</button>.</li>
+<li>Dahinter steht, <b>in welcher Zeile</b> es hakt.</li>
+<li>Darunter steht eine Erklärung auf Deutsch.</li></ul>
+<p>Ein Fehler ist also keine Strafe, sondern ein Hinweis. Auch Profis bekommen jeden Tag Fehlermeldungen.</p>
+<p class="note small">Auch hier tippst du erst am Ende selbst.</p>` },
+      { t: "pick", h: "Wo ist der Fehler?",
+        html: `<p>Der Computer meldet:</p><div class="errbox"><b>SyntaxError in Zeile 2</b></div><p>So sieht das Programm aus:</p><pre><code>print("Guten Morgen")
+print("Schicht 2)
+print("Linie 4")</code></pre><p>Was ist in Zeile 2 falsch?</p>`,
+        opts: [
+          ["Am Ende des Textes fehlt das Anführungszeichen.", true, "Genau. Der Text fängt mit \" an, hört aber nie auf. Richtig wäre: print(\"Schicht 2\")"],
+          ["Das Wort print ist falsch geschrieben.", false, "Schau noch mal genau hin: print ist richtig geschrieben. Es fehlt etwas anderes."],
+          ["Schicht 2 darf keine Zahl enthalten.", false, "Zahlen in einem Text sind völlig in Ordnung. Der Fehler liegt bei den Anführungszeichen."]
+        ] },
+      { t: "pick", h: "Ein großes P",
+        html: `<p>Diese Zeile führt zu einem Fehler:</p><pre><code>Print("Pause")</code></pre><div class="errbox"><b>NameError in Zeile 1</b><code class="block">name 'Print' is not defined</code></div><p>Was will der Computer damit sagen?</p>`,
+        opts: [
+          ["Er kennt das Wort Print nicht, weil es großgeschrieben ist.", true, "Richtig. Für Python sind Print und print zwei verschiedene Wörter. Er kennt nur print."],
+          ["Der Text Pause ist falsch geschrieben.", false, "Der Text ist in Ordnung. Die Meldung nennt 'Print', also geht es um dieses Wort."],
+          ["Die Klammern fehlen.", false, "Die Klammern sind da. Die Meldung sagt: Das Wort 'Print' kennt er nicht."]
+        ] },
+      { t: "text", h: "Englisch lesen, ohne Englisch zu können",
+        html: `<p>Die Meldung selbst ist auf Englisch. Das ist nicht schlimm. Zwei Arten kommen am Anfang fast immer vor:</p>
+<ul><li><button class="gl" data-g="syntaxerror">SyntaxError</button>: „Schreibweise falsch“. Meist fehlt eine Klammer oder ein Anführungszeichen.</li>
+<li><button class="gl" data-g="nameerror">NameError</button>: „Name unbekannt“. Meist ein Tippfehler oder Groß- statt Kleinschreibung.</li></ul>
+<p>Die App erklärt dir jeden Fehler zusätzlich auf Deutsch und markiert die Zeile im Editor rot.</p>
+<p class="note small">Manchmal steckt der Fehler in der Zeile <b>davor</b>. Zum Beispiel, wenn dort eine Klammer nicht zugemacht wurde. Dann schau dir beide Zeilen an.</p>` },
+      { t: "pick", h: "Welche Art Fehler?",
+        html: `<pre><code>print("Ende der Schicht"</code></pre><p>Welche Fehlermeldung kommt?</p>`,
+        opts: [
+          ["SyntaxError, weil die Klammer am Ende fehlt", true, "Genau. Die Klammer wird geöffnet, aber nie geschlossen. Die Schreibweise stimmt also nicht."],
+          ["NameError, weil print unbekannt ist", false, "print ist richtig geschrieben, das kennt der Computer. Es fehlt ein Zeichen am Ende."],
+          ["Gar keine, der Computer ergänzt die Klammer", false, "Der Computer ergänzt nie etwas von selbst. Er macht genau, was dasteht."]
+        ] },
+      { t: "gap", h: "Repariere die Zeile",
+        task: `<p>Hier fehlt am Ende ein Zeichen. Tippe es in das Kästchen.</p>`,
+        code: `print("Pause"___`,
+        answers: [[")"]],
+        out: "Pause",
+        hints: [
+          "Zähl die Klammern: Wie viele werden geöffnet, wie viele geschlossen?",
+          "Eine Klammer ist offen, aber keine ist zu.",
+          "Tippe: )"
+        ],
+        explain: "Jede Klammer, die aufgeht, muss auch wieder zugehen. Wie bei einer Tür." },
+      { t: "code", h: "Finde und repariere zwei Fehler",
+        task: `<p>Dieses Programm hat <b>zwei</b> Fehler. Tippe zuerst auf <b>Ausführen</b> und lies die Fehlermeldung. Repariere dann den Fehler und führe es noch mal aus. So lange, bis diese Ausgabe erscheint:</p><pre class="out">Guten Morgen
+Schicht 2
+Linie 4</pre>`,
+        starter: `print("Guten Morgen")\nprint("Schicht 2)\nPrint("Linie 4")\n`,
+        tests: [{ in: [], out: "Guten Morgen\nSchicht 2\nLinie 4" }],
+        hints: [
+          "Die erste Meldung nennt Zeile 2. Was fehlt dort am Ende des Textes?",
+          "In Zeile 2 fehlt ein \" nach Schicht 2. In Zeile 3 stimmt die Groß- und Kleinschreibung nicht.",
+          "Zeile 2: print(\"Schicht 2\") und Zeile 3: print(\"Linie 4\") mit kleinem p."
+        ],
+        solution: `print("Guten Morgen")\nprint("Schicht 2")\nprint("Linie 4")`,
+        explain: [
+          "Diese Zeile war schon richtig.",
+          "Hier fehlte das Anführungszeichen am Ende des Textes.",
+          "Hier war Print großgeschrieben. Python kennt nur print mit kleinem p."
+        ] },
+      { t: "code", h: "Noch ein Fehler",
+        task: `<p>Auch hier stimmt etwas nicht. Führe es aus, lies die Meldung und repariere es. Die Ausgabe soll sein:</p><pre class="out">Feierabend</pre>`,
+        starter: `print(Feierabend)\n`,
+        tests: [{ in: [], out: "Feierabend" }],
+        hints: [
+          "Die Meldung sagt NameError: Der Computer hält Feierabend für einen Namen, den er nicht kennt.",
+          "Woran erkennt der Computer, dass etwas ein Text ist?",
+          "Setz den Text in Anführungszeichen: print(\"Feierabend\")"
+        ],
+        solution: `print("Feierabend")`,
+        explain: [
+          "Ohne Anführungszeichen sucht der Computer nach etwas, das Feierabend heißt. Mit Anführungszeichen weiß er: Das ist ein Text."
+        ] },
+      { t: "text", h: "Das hast du gelernt",
+        html: `<ul><li>Eine Fehlermeldung sagt dir, <b>was</b> los ist und <b>in welcher Zeile</b>.</li>
+<li><b>SyntaxError</b>: Schreibweise falsch, oft fehlt eine Klammer oder ein Anführungszeichen.</li>
+<li><b>NameError</b>: Ein Wort ist unbekannt, oft ein Tippfehler oder ein großer Anfangsbuchstabe.</li>
+<li>So gehst du vor: Ausführen, Meldung lesen, Zeile anschauen, reparieren, noch mal ausführen.</li></ul>` },
+      { t: "quiz", q: "Welche Sätze zu Fehlermeldungen stimmen?",
+        opts: [
+          ["Eine Fehlermeldung nennt die Zeile, in der es hakt.", true, "Genau. Manchmal liegt der Fehler auch in der Zeile davor."],
+          ["Bei einem Fehler ist das ganze Programm kaputt.", false, "Meist ist es nur ein einziges Zeichen. Repariert man es, läuft alles."],
+          ["SyntaxError heißt: Die Schreibweise stimmt nicht.", true, "Zum Beispiel eine fehlende Klammer oder ein fehlendes Anführungszeichen."],
+          ["NameError kommt oft von Print mit großem P.", true, "Python unterscheidet groß und klein und kennt nur print."],
+          ["Der Computer repariert kleine Fehler selbst.", false, "Nein, er macht genau, was dasteht, und meldet sich bei Fehlern."]
+        ] }
+    ]
+  },
+  {
+    id: "s0-l4", titel: "Der Computer rechnet", min: 12,
+    schritte: [
+      { t: "text", h: "Ein Taschenrechner, der nie müde wird",
+        html: `<p>Python kann rechnen. Du schreibst die Rechnung einfach in die Klammern von print:</p>
+<pre><code>print(350 + 410)</code></pre>
+<p>Die Ausgabe ist das Ergebnis:</p>
+<pre class="out">760</pre>
+<p>Wichtig: Eine <button class="gl" data-g="zahl">Zahl</button> steht <b>ohne</b> Anführungszeichen. Nur dann rechnet der Computer.</p>
+<p>Die <button class="gl" data-g="rechenzeichen">Rechenzeichen</button>:</p>
+<ul><li><code>+</code> plus</li><li><code>-</code> minus</li><li><code>*</code> mal (ein Sternchen, kein x)</li><li><code>/</code> geteilt (ein Schrägstrich)</li></ul>` },
+      { t: "pick", h: "Was kommt raus?",
+        html: `<pre><code>print(120 + 80)</code></pre>`,
+        mono: true,
+        opts: [
+          ["200", true, "Richtig. Ohne Anführungszeichen rechnet der Computer."],
+          ["120 + 80", false, "Das käme nur raus, wenn die Rechnung in Anführungszeichen stünde. Hier rechnet er."],
+          ["12080", false, "Hier werden zwei Zahlen addiert, nicht aneinandergehängt."]
+        ] },
+      { t: "pick", h: "Und jetzt?",
+        html: `<pre><code>print("120 + 80")</code></pre><p>Achte auf die Anführungszeichen.</p>`,
+        mono: true,
+        opts: [
+          ["120 + 80", true, "Genau. In Anführungszeichen ist es ein Text. Den zeigt der Computer einfach an, ohne zu rechnen."],
+          ["200", false, "Wegen der Anführungszeichen ist das ein Text, keine Rechnung. Der Computer zeigt ihn nur an."],
+          ["Eine Fehlermeldung", false, "Das ist ein ganz normaler Text. Er wird angezeigt, nur nicht ausgerechnet."]
+        ] },
+      { t: "pick", h: "Welches Zeichen heißt „mal“?",
+        html: `<p>Pro Kiste passen 25 Teile. Es sind 12 Kisten. Welche Zeile rechnet richtig?</p>`,
+        mono: true,
+        opts: [
+          ["print(12 * 25)", true, "Richtig. Das Sternchen * heißt mal. Ergebnis: 300."],
+          ["print(12 x 25)", false, "Ein x versteht Python nicht als mal. Es gibt einen SyntaxError."],
+          ["print(12 : 25)", false, "Der Doppelpunkt ist kein Rechenzeichen. Mal ist das Sternchen *."]
+        ] },
+      { t: "gap", h: "Teile pro Stunde",
+        task: `<p>In einer 8-Stunden-Schicht wurden 480 Teile gefertigt. Wie viele sind das pro Stunde? Tippe das richtige Rechenzeichen ein.</p>`,
+        code: `print(480 ___ 8)`,
+        answers: [["/"]],
+        out: "60.0",
+        hints: [
+          "Die Teile werden auf die Stunden verteilt.",
+          "Verteilen heißt teilen. Welches Zeichen steht für geteilt?",
+          "Tippe: /"
+        ],
+        explain: "Beim Teilen kommt immer eine Kommazahl raus, deshalb 60.0. Python schreibt dabei einen Punkt statt eines Kommas." },
+      { t: "pick", h: "Punkt statt Komma",
+        html: `<pre><code>print(15 / 2)</code></pre>`,
+        mono: true,
+        opts: [
+          ["7.5", true, "Richtig. Python schreibt Kommazahlen mit Punkt, wie im Englischen."],
+          ["7,5", false, "Fast. Python benutzt einen Punkt statt eines Kommas."],
+          ["7", false, "Python rechnet genau und lässt den Rest nicht weg."]
+        ] },
+      { t: "pick", h: "Punkt vor Strich",
+        html: `<p>Wie in der Schule gilt: Mal und geteilt zuerst, dann plus und minus.</p><pre><code>print(2 + 3 * 4)</code></pre>`,
+        mono: true,
+        opts: [
+          ["14", true, "Genau. Zuerst 3 * 4 = 12, dann 2 + 12 = 14."],
+          ["20", false, "Das wäre (2 + 3) * 4. Ohne Klammern wird aber zuerst mal gerechnet."],
+          ["234", false, "Hier wird gerechnet, nicht aneinandergehängt."]
+        ] },
+      { t: "code", h: "Teile der Früh- und Spätschicht",
+        task: `<p>Die Frühschicht hat 350 Teile gefertigt, die Spätschicht 410. Lass den Computer die Summe ausrechnen. Schreib die Rechnung in print, nicht das Ergebnis.</p><pre class="out">760</pre>`,
+        starter: `# Schreib deine Zeile hier drunter\n`,
+        need: [{ re: "350\\s*\\+\\s*410|410\\s*\\+\\s*350", msg: "Lass den Computer rechnen: Schreib 350 + 410 in die Klammern, nicht das Ergebnis." }],
+        tests: [{ in: [], out: "760" }],
+        hints: [
+          "Du brauchst print und darin eine Rechnung mit +.",
+          "Zahlen stehen ohne Anführungszeichen.",
+          "Tippe: print(350 + 410)"
+        ],
+        solution: `print(350 + 410)`,
+        explain: [
+          "print zeigt das Ergebnis der Rechnung an. Ohne Anführungszeichen wird gerechnet."
+        ] },
+      { t: "code", h: "Gute Teile",
+        task: `<p>Von 500 Teilen waren 12 Ausschuss. Wie viele gute Teile bleiben? Lass es den Computer ausrechnen.</p><pre class="out">488</pre>`,
+        starter: `# Schreib deine Zeile hier drunter\n`,
+        need: [{ re: "500\\s*-\\s*12", msg: "Lass den Computer rechnen: Schreib 500 - 12 in die Klammern." }],
+        tests: [{ in: [], out: "488" }],
+        hints: [
+          "Ausschuss wird abgezogen.",
+          "Das Zeichen für minus ist der kurze Strich -.",
+          "Tippe: print(500 - 12)"
+        ],
+        solution: `print(500 - 12)`,
+        explain: [
+          "500 minus 12 ergibt 488 gute Teile."
+        ] },
+      { t: "text", h: "Das hast du gelernt",
+        html: `<ul><li>Zahlen stehen <b>ohne</b> Anführungszeichen. Dann rechnet der Computer.</li>
+<li>Rechenzeichen: <code>+</code> <code>-</code> <code>*</code> (mal) <code>/</code> (geteilt)</li>
+<li>Kommazahlen haben einen Punkt: <code>7.5</code></li>
+<li>Punkt vor Strich gilt auch hier. Mit Klammern kannst du die Reihenfolge ändern.</li></ul>` },
+      { t: "quiz", q: "Welche Sätze zum Rechnen stimmen?",
+        opts: [
+          ["print(5 * 4) zeigt 20 an.", true, "Das Sternchen heißt mal."],
+          ["print(\"5 * 4\") zeigt ebenfalls 20 an.", false, "In Anführungszeichen ist es ein Text. Angezeigt wird 5 * 4."],
+          ["Kommazahlen schreibt Python mit einem Punkt.", true, "Zum Beispiel 7.5 statt 7,5."],
+          ["Für mal benutzt man in Python den Buchstaben x.", false, "Mal ist das Sternchen *. Ein x gibt einen Fehler."],
+          ["Beim Teilen mit / kommt immer eine Kommazahl heraus.", true, "Auch bei 480 / 8 kommt 60.0 heraus."]
+        ] }
+    ]
+  },
+  {
+    id: "s0-l5", titel: "Werte merken: Variablen", min: 15,
+    schritte: [
+      { t: "text", h: "Eine Kiste mit Namen",
+        html: `<p>Im Lager stehen Kisten mit einem Etikett, zum Beispiel <b>„Schrauben M6“</b>. Wer die Schrauben braucht, sucht nur das Etikett und findet den Inhalt.</p>
+<p>Eine <button class="gl" data-g="variable">Variable</button> ist so eine Kiste mit Etikett. Du legst einen Wert hinein und kannst ihn später über den Namen wiederfinden:</p>
+<pre><code>teile = 350</code></pre>
+<p>Das heißt: <b>Leg 350 in die Kiste mit dem Namen teile.</b> Das Gleichheitszeichen bedeutet hier also „leg hinein“. Das nennt man <button class="gl" data-g="zuweisung">Zuweisung</button>.</p>
+<p>Danach kannst du den Inhalt anzeigen:</p>
+<pre><code>teile = 350
+print(teile)</code></pre>
+<pre class="out">350</pre>
+<p>Achtung: Bei <code>print(teile)</code> stehen <b>keine</b> Anführungszeichen. Sonst würde der Computer das Wort „teile“ anzeigen statt den Inhalt der Kiste.</p>` },
+      { t: "pick", h: "Was zeigt der Computer an?",
+        html: `<pre><code>soll = 450
+print(soll)</code></pre>`,
+        mono: true,
+        opts: [
+          ["450", true, "Richtig. Der Computer schaut in die Kiste soll und zeigt den Inhalt an."],
+          ["soll", false, "Das käme nur bei print(\"soll\") mit Anführungszeichen. Ohne zeigt er den Inhalt."],
+          ["soll = 450", false, "Die erste Zeile legt nur den Wert in die Kiste. Angezeigt wird nur, was print bekommt."]
+        ] },
+      { t: "pick", h: "Mit Anführungszeichen",
+        html: `<pre><code>soll = 450
+print("soll")</code></pre>`,
+        mono: true,
+        opts: [
+          ["soll", true, "Genau. Mit Anführungszeichen ist es ein Text. Der Computer zeigt das Wort, nicht den Inhalt der Kiste."],
+          ["450", false, "Wegen der Anführungszeichen ist soll hier ein Text, kein Kistenname."],
+          ["Eine Fehlermeldung", false, "Ein Text in Anführungszeichen ist immer erlaubt. Es wird einfach das Wort angezeigt."]
+        ] },
+      { t: "pick", h: "Neuer Inhalt",
+        html: `<p>Eine Kiste hat immer nur einen Inhalt. Was passiert hier?</p><pre><code>teile = 100
+teile = 150
+print(teile)</code></pre>`,
+        mono: true,
+        opts: [
+          ["150", true, "Richtig. Der neue Wert ersetzt den alten. Die 100 ist weg."],
+          ["100", false, "Der Computer liest von oben nach unten. In Zeile 2 kommt ein neuer Inhalt in die Kiste."],
+          ["250", false, "Es wird nichts addiert. Der alte Inhalt wird einfach ersetzt."]
+        ] },
+      { t: "gap", h: "Leg den Wert in die Kiste",
+        task: `<p>Das Soll für heute ist 400 Teile. Fülle die Lücke so, dass der Computer 400 anzeigt.</p>`,
+        code: `soll = ___\nprint(soll)`,
+        answers: [["400"]],
+        out: "400",
+        hints: [
+          "In die Lücke kommt der Wert, der in die Kiste soll.",
+          "Es ist eine Zahl, also ohne Anführungszeichen.",
+          "Tippe: 400"
+        ],
+        explain: "Links vom = steht der Name der Kiste, rechts der Inhalt." },
+      { t: "order", h: "Erst die Kisten füllen, dann rechnen",
+        task: `<p>Mit Variablen kann man auch rechnen. Bring die Zeilen in die richtige Reihenfolge, sodass am Ende das Ergebnis angezeigt wird:</p><pre class="out">760</pre>`,
+        mono: true,
+        lines: ["frueh = 350", "spaet = 410", "gesamt = frueh + spaet", "print(gesamt)"],
+        hints: [
+          "Der Computer kann nur in eine Kiste schauen, die schon gefüllt ist.",
+          "Zuerst müssen frueh und spaet einen Wert bekommen. Angezeigt wird ganz am Ende.",
+          "Reihenfolge: frueh, spaet, gesamt ausrechnen, print."
+        ],
+        out: "760",
+        explain: "gesamt = frueh + spaet heißt: Schau in beide Kisten, rechne zusammen und leg das Ergebnis in die Kiste gesamt." },
+      { t: "pick", h: "Welcher Name ist erlaubt?",
+        html: `<p>Für Namen gibt es Regeln: keine Leerzeichen, nicht mit einer Ziffer anfangen. Statt Leerzeichen nimmt man einen Unterstrich <code>_</code>. Umlaute lässt man am besten weg.</p><p>Welcher Name ist gut?</p>`,
+        mono: true,
+        opts: [
+          ["teile_pro_kiste", true, "Richtig. Klein geschrieben, Unterstriche statt Leerzeichen."],
+          ["teile pro kiste", false, "Leerzeichen sind in Namen nicht erlaubt. Nimm Unterstriche: teile_pro_kiste"],
+          ["2schicht", false, "Ein Name darf nicht mit einer Ziffer anfangen. Besser: schicht2"]
+        ] },
+      { t: "code", h: "Rechne mit den Kisten",
+        task: `<p>Zwei Kisten sind schon gefüllt. Schreib darunter zwei Zeilen:</p><ol><li>Leg die Summe von <code>frueh</code> und <code>spaet</code> in eine Kiste <code>gesamt</code>.</li><li>Zeig <code>gesamt</code> an.</li></ol><pre class="out">760</pre>`,
+        starter: `frueh = 350\nspaet = 410\n`,
+        need: [{ re: "frueh\\s*\\+\\s*spaet|spaet\\s*\\+\\s*frueh", msg: "Rechne mit den Namen der Kisten: frueh + spaet. Nicht mit den Zahlen." }],
+        tests: [{ in: [], out: "760" }],
+        hints: [
+          "Die neue Kiste bekommt ihren Inhalt mit =, wie die beiden darüber.",
+          "Zeile 3: gesamt = frueh + spaet",
+          "Zeile 3: gesamt = frueh + spaet und Zeile 4: print(gesamt)"
+        ],
+        solution: `frueh = 350\nspaet = 410\ngesamt = frueh + spaet\nprint(gesamt)`,
+        explain: [
+          "Die Kiste frueh bekommt den Wert 350.",
+          "Die Kiste spaet bekommt den Wert 410.",
+          "Der Computer schaut in beide Kisten, rechnet 350 + 410 und legt 760 in die Kiste gesamt.",
+          "print zeigt den Inhalt von gesamt an, ohne Anführungszeichen."
+        ] },
+      { t: "code", h: "Ganz allein: Teile im Lager",
+        task: `<p>Im Lager stehen 12 Kisten mit je 25 Teilen. Schreib ein Programm mit drei Zeilen:</p><ol><li>Eine Variable <code>kisten</code> mit dem Wert 12</li><li>Eine Variable <code>pro_kiste</code> mit dem Wert 25</li><li>Zeig <code>kisten * pro_kiste</code> an</li></ol><pre class="out">300</pre>`,
+        starter: `# Schreib deine drei Zeilen hier drunter\n`,
+        need: [{ re: "kisten\\s*=\\s*12", msg: "Leg zuerst 12 in die Kiste kisten: kisten = 12" },
+               { re: "pro_kiste\\s*=\\s*25", msg: "Leg 25 in die Kiste pro_kiste: pro_kiste = 25" },
+               { re: "kisten\\s*\\*\\s*pro_kiste|pro_kiste\\s*\\*\\s*kisten", msg: "Rechne mit den Namen: kisten * pro_kiste" }],
+        tests: [{ in: [], out: "300" }],
+        hints: [
+          "Die ersten beiden Zeilen sehen aus wie frueh = 350, nur mit anderen Namen und Werten.",
+          "Zeile 1: kisten = 12 und Zeile 2: pro_kiste = 25",
+          "Zeile 3: print(kisten * pro_kiste)"
+        ],
+        solution: `kisten = 12\npro_kiste = 25\nprint(kisten * pro_kiste)`,
+        explain: [
+          "Die Kiste kisten bekommt den Wert 12.",
+          "Die Kiste pro_kiste bekommt den Wert 25.",
+          "Der Computer rechnet 12 * 25 und zeigt 300 an."
+        ] },
+      { t: "text", h: "Das hast du gelernt",
+        html: `<ul><li>Eine <b>Variable</b> ist eine Kiste mit Namen. <code>teile = 350</code> legt 350 hinein.</li>
+<li><code>print(teile)</code> ohne Anführungszeichen zeigt den Inhalt.</li>
+<li>Ein neuer Wert ersetzt den alten.</li>
+<li>Mit Variablen kann man rechnen: <code>gesamt = frueh + spaet</code></li>
+<li>Namen: klein, ohne Leerzeichen, nicht mit einer Ziffer am Anfang.</li></ul>
+<p>Warum das nützlich ist? Ändert sich das Soll, änderst du nur eine Zeile. Alle Rechnungen darunter stimmen dann automatisch.</p>` },
+      { t: "quiz", q: "Welche Sätze zu Variablen stimmen?",
+        opts: [
+          ["teile = 350 legt den Wert 350 in die Variable teile.", true, "Das = heißt hier: leg hinein."],
+          ["print(\"teile\") zeigt den Inhalt der Variable an.", false, "Mit Anführungszeichen wird das Wort teile angezeigt, nicht der Inhalt."],
+          ["Bekommt eine Variable einen neuen Wert, ist der alte weg.", true, "Eine Kiste hat immer nur einen Inhalt."],
+          ["Ein Variablenname darf Leerzeichen enthalten.", false, "Statt Leerzeichen nimmt man einen Unterstrich."],
+          ["Mit Variablen kann man genauso rechnen wie mit Zahlen.", true, "Zum Beispiel gesamt = frueh + spaet."]
+        ] }
+    ]
+  },
+  {
+    id: "s0-l6", titel: "Text oder Zahl?", min: 15,
+    schritte: [
+      { t: "text", h: "Zwei verschiedene Sorten",
+        html: `<p>Für den Computer gibt es einen großen Unterschied zwischen</p>
+<ul><li><code>5</code>: einer <button class="gl" data-g="zahl">Zahl</button>. Mit der kann er rechnen.</li>
+<li><code>"5"</code>: einem <button class="gl" data-g="text">Text</button>, in dem zufällig eine 5 steht. Wie die Nummer auf einem Etikett.</li></ul>
+<p>Das merkt man beim Plus-Zeichen:</p>
+<pre><code>print(5 + 3)
+print("5" + "3")</code></pre>
+<pre class="out">8
+53</pre>
+<p>Bei Zahlen rechnet <code>+</code>. Bei Texten klebt <code>+</code> die beiden Texte einfach aneinander, wie zwei Etiketten nebeneinander.</p>` },
+      { t: "pick", h: "Was kommt raus?",
+        html: `<pre><code>print("12" + "5")</code></pre>`,
+        mono: true,
+        opts: [
+          ["125", true, "Richtig. Beides sind Texte, also werden sie aneinandergeklebt."],
+          ["17", false, "Das käme bei Zahlen raus. Hier stehen beide in Anführungszeichen, es sind also Texte."],
+          ["12 + 5", false, "Das + steht außerhalb der Anführungszeichen. Es klebt die beiden Texte zusammen."]
+        ] },
+      { t: "pick", h: "Text und Zahl mischen?",
+        html: `<pre><code>print("Teile: " + 350)</code></pre><p>Was passiert?</p>`,
+        opts: [
+          ["Eine Fehlermeldung: TypeError", true, "Genau. Text und Zahl lassen sich mit + nicht verbinden. Der Computer weiß nicht, ob er rechnen oder kleben soll."],
+          ["Teile: 350", false, "Leider nicht. Text und Zahl mit + mag Python nicht. Gleich lernst du, wie es richtig geht."],
+          ["Teile: + 350", false, "Das + steht nicht im Text. Python versucht, Text und Zahl zu verbinden, und meldet einen Fehler."]
+        ] },
+      { t: "text", h: "Der Trick mit dem Komma",
+        html: `<p>Willst du Text und Zahl zusammen anzeigen, trenn sie in print mit einem <b>Komma</b>:</p>
+<pre><code>print("Teile:", 350)</code></pre>
+<pre class="out">Teile: 350</pre>
+<p>print zeigt alles nacheinander an und setzt automatisch ein Leerzeichen dazwischen. Das geht auch mit Variablen:</p>
+<pre><code>gesamt = 760
+print("Gesamt:", gesamt, "Teile")</code></pre>
+<pre class="out">Gesamt: 760 Teile</pre>` },
+      { t: "gap", h: "Komma rein",
+        task: `<p>Der Computer soll <b>Gesamt: 760</b> anzeigen. Welches Zeichen fehlt?</p>`,
+        code: `print("Gesamt:"___ 760)`,
+        answers: [[","]],
+        out: "Gesamt: 760",
+        hints: [
+          "Text und Zahl sollen getrennt an print übergeben werden.",
+          "Das Zeichen trennt zwei Dinge in einer Aufzählung.",
+          "Tippe: ,"
+        ],
+        explain: "Das Komma trennt die Teile. print setzt das Leerzeichen dazwischen selbst." },
+      { t: "text", h: "Aus Text eine Zahl machen",
+        html: `<p>Manchmal hast du eine Zahl als Text, zum Beispiel <code>"40"</code>. Mit <button class="gl" data-g="int">int</button> machst du daraus eine echte Zahl:</p>
+<pre><code>print(int("40") + 2)</code></pre>
+<pre class="out">42</pre>
+<p>int kommt vom englischen „integer“ und heißt <b>ganze Zahl</b>. Das brauchst du in der nächsten Lektion, wenn der Computer dich nach einer Zahl fragt.</p>` },
+      { t: "pick", h: "Was kommt raus?",
+        html: `<pre><code>menge = "25"
+print(int(menge) + 5)</code></pre>`,
+        mono: true,
+        opts: [
+          ["30", true, "Richtig. int macht aus dem Text \"25\" die Zahl 25. Dann wird gerechnet."],
+          ["255", false, "Ohne int würden zwei Texte aneinandergeklebt. Hier macht int aber vorher eine Zahl daraus."],
+          ["Eine Fehlermeldung", false, "Ohne int gäbe es einen TypeError. Mit int ist menge eine Zahl, und das Rechnen klappt."]
+        ] },
+      { t: "code", h: "Text und Zahl anzeigen",
+        task: `<p>Die Variable <code>teile</code> ist schon da. Schreib darunter eine Zeile, die diese Ausgabe erzeugt. Nimm dafür die Variable und ein Komma.</p><pre class="out">Teile heute: 480</pre>`,
+        starter: `teile = 480\n`,
+        need: [{ re: "print\\s*\\(.*,\\s*teile", msg: "Benutze die Variable teile hinter einem Komma in print." }],
+        tests: [{ in: [], out: "Teile heute: 480" }],
+        hints: [
+          "In print kommen zwei Dinge: ein Text und die Variable.",
+          "Der Text ist \"Teile heute:\" und danach kommt ein Komma.",
+          "Tippe: print(\"Teile heute:\", teile)"
+        ],
+        solution: `teile = 480\nprint("Teile heute:", teile)`,
+        explain: [
+          "Die Variable teile bekommt die Zahl 480.",
+          "print zeigt zuerst den Text an, dann ein Leerzeichen, dann den Inhalt von teile."
+        ] },
+      { t: "code", h: "Repariere den TypeError",
+        task: `<p>Führe das Programm aus: Es gibt einen TypeError, weil <code>menge</code> ein Text ist. Repariere die print-Zeile mit <code>int</code>, sodass gerechnet wird:</p><pre class="out">30</pre>`,
+        starter: `menge = "25"\nprint(menge + 5)\n`,
+        tests: [{ in: [], out: "30" }],
+        hints: [
+          "menge ist ein Text, weil \"25\" in Anführungszeichen steht.",
+          "Pack menge in int( ), dann wird daraus eine Zahl.",
+          "Zeile 2: print(int(menge) + 5)"
+        ],
+        solution: `menge = "25"\nprint(int(menge) + 5)`,
+        explain: [
+          "menge enthält den Text \"25\", keine Zahl.",
+          "int(menge) macht daraus die Zahl 25. Dann rechnet der Computer 25 + 5."
+        ] },
+      { t: "text", h: "Das hast du gelernt",
+        html: `<ul><li><code>5</code> ist eine Zahl, <code>"5"</code> ist ein Text.</li>
+<li><code>+</code> rechnet bei Zahlen und klebt bei Texten.</li>
+<li>Text + Zahl gibt einen <button class="gl" data-g="typeerror">TypeError</button>.</li>
+<li>Mit Komma in print zeigst du Text und Zahl zusammen an: <code>print("Teile:", 350)</code></li>
+<li><code>int("40")</code> macht aus einem Text eine Zahl.</li></ul>` },
+      { t: "quiz", q: "Welche Sätze stimmen?",
+        opts: [
+          ["\"7\" ist ein Text, 7 ist eine Zahl.", true, "Die Anführungszeichen machen den Unterschied."],
+          ["print(\"2\" + \"2\") zeigt 4 an.", false, "Zwei Texte werden aneinandergeklebt: 22."],
+          ["print(\"Teile:\", 50) zeigt Teile: 50 an.", true, "Das Komma trennt, print setzt ein Leerzeichen dazwischen."],
+          ["Text und Zahl kann man immer mit + verbinden.", false, "Das gibt einen TypeError. Nimm ein Komma in print."],
+          ["int(\"40\") macht aus dem Text eine Zahl.", true, "Danach kann man damit rechnen."]
+        ] }
+    ]
+  },
+  {
+    id: "s0-l7", titel: "Der Computer fragt nach", min: 15,
+    schritte: [
+      { t: "text", h: "Wie ein Terminal an der Maschine",
+        html: `<p>Manche Maschinen fragen dich am Bildschirm: <i>„Stückzahl eingeben“</i>. Du tippst etwas ein, und die Maschine arbeitet damit weiter.</p>
+<p>Das kann Python auch, mit <button class="gl" data-g="input">input</button>:</p>
+<pre><code>name = input("Wie heißt du? ")
+print("Hallo", name)</code></pre>
+<ol><li>Der Computer zeigt die Frage <i>Wie heißt du?</i> an und wartet.</li>
+<li>Was du eintippst, legt er in die Kiste <code>name</code>.</li>
+<li>Dann zeigt er <i>Hallo</i> und deinen Namen an.</li></ol>
+<p>Tippst du <b>Nico</b> ein, sieht das so aus:</p>
+<pre class="out">Wie heißt du? Nico
+Hallo Nico</pre>` },
+      { t: "text", h: "So geht das in der App",
+        html: `<p>In der App gibt es unter dem Editor ein Feld <b>Eingaben</b>. Dort trägst du vorher ein, was du „eintippen“ würdest. Eine <button class="gl" data-g="eingabe">Eingabe</button> pro Zeile.</p>
+<p>Beim <b>Prüfen</b> probiert die App dein Programm mit eigenen Eingaben aus. Dabei zeigt sie die Fragen nicht an, nur das, was print ausgibt.</p>
+<p class="note small">Wenn du input benutzt und das Feld Eingaben leer ist, kommt ein EOFError. Das heißt nur: Es fehlt eine Eingabe.</p>` },
+      { t: "pick", h: "Was kommt raus?",
+        html: `<pre><code>schicht = input("Welche Schicht? ")
+print("Heute:", schicht)</code></pre><p>Du tippst ein: <b>Spät</b></p>`,
+        mono: true, fix: true,
+        opts: [
+          ["Welche Schicht? Spät\nHeute: Spät", true, "Richtig. Erst die Frage mit deiner Eingabe, dann die Ausgabe von print."],
+          ["Heute: schicht", false, "schicht steht ohne Anführungszeichen. Angezeigt wird also der Inhalt der Kiste: Spät."],
+          ["Welche Schicht?\nHeute:", false, "Deine Eingabe landet in der Kiste schicht und wird von print angezeigt."]
+        ] },
+      { t: "pick", h: "Was gibt input zurück?",
+        html: `<p>Du tippst bei input eine <b>5</b> ein. Was liegt danach in der Kiste?</p>`,
+        opts: [
+          ["Der Text \"5\"", true, "Genau. input gibt immer einen Text zurück, auch wenn du eine Zahl eintippst."],
+          ["Die Zahl 5", false, "Leider nicht. input gibt immer Text zurück. Deshalb braucht man int, wenn man rechnen will."],
+          ["Gar nichts", false, "Was du eintippst, landet in der Kiste. Nur eben als Text."]
+        ] },
+      { t: "pick", h: "Vorsicht, Text!",
+        html: `<pre><code>menge = input("Menge? ")
+print(menge + menge)</code></pre><p>Du tippst ein: <b>5</b>. Was zeigt print an?</p>`,
+        mono: true,
+        opts: [
+          ["55", true, "Richtig. menge ist der Text \"5\", und zwei Texte werden aneinandergeklebt."],
+          ["10", false, "Das käme bei Zahlen raus. input gibt aber Text zurück."],
+          ["Eine Fehlermeldung", false, "Text + Text ist erlaubt, das klebt zusammen. Fehler gäbe es nur bei Text + Zahl."]
+        ] },
+      { t: "gap", h: "Mach eine Zahl daraus",
+        task: `<p>Damit gerechnet wird, muss die Eingabe eine Zahl werden. Welches Wort fehlt? Du tippst als Eingabe <b>5</b> ein.</p>`,
+        code: `menge = ___(input("Menge? "))\nprint(menge * 2)`,
+        answers: [["int"]],
+        out: "Menge? 5\n10",
+        hints: [
+          "Du kennst es aus der letzten Lektion: Es macht aus einem Text eine Zahl.",
+          "Es hat drei Buchstaben und heißt „ganze Zahl“.",
+          "Tippe: int"
+        ],
+        explain: "Zuerst fragt input nach. Den Text gibt es direkt an int weiter, und int macht daraus eine Zahl. So kann man gleich damit rechnen." },
+      { t: "order", h: "Gute Teile ausrechnen",
+        task: `<p>Das Programm soll nach Teilen und Ausschuss fragen und dann die guten Teile anzeigen. Bring die Zeilen in die richtige Reihenfolge.</p>`,
+        mono: true,
+        lines: ["teile = int(input(\"Teile? \"))", "ausschuss = int(input(\"Ausschuss? \"))", "gut = teile - ausschuss", "print(\"Gute Teile:\", gut)"],
+        hints: [
+          "Gerechnet werden kann erst, wenn beide Zahlen da sind.",
+          "Zuerst die beiden Fragen, dann rechnen, dann anzeigen.",
+          "Reihenfolge: teile, ausschuss, gut, print."
+        ],
+        out: "Teile? 500\nAusschuss? 12\nGute Teile: 488",
+        explain: "So sieht es aus, wenn man 500 und 12 eintippt. Erst fragen, dann rechnen, dann anzeigen." },
+      { t: "code", h: "Begrüßung",
+        task: `<p>Die erste Zeile fragt schon nach dem Namen. Schreib darunter eine Zeile, die <b>Guten Morgen,</b> und den Namen anzeigt. Bei der Eingabe Nico also:</p><pre class="out">Guten Morgen, Nico</pre><p class="small muted">Im Feld Eingaben steht schon Nico. Du kannst dort auch einen anderen Namen eintragen.</p>`,
+        starter: `name = input("Wie heißt du? ")\n`,
+        inputs: "Nico",
+        need: [{ re: "print\\s*\\(.*name", msg: "Zeig den Inhalt der Variable name mit print an." }],
+        tests: [{ in: ["Nico"], out: "Guten Morgen, Nico" }, { in: ["Aylin"], out: "Guten Morgen, Aylin" }],
+        hints: [
+          "Du brauchst print mit einem Text und der Variable name, getrennt durch ein Komma.",
+          "Der Text ist \"Guten Morgen,\" mit Komma im Text.",
+          "Tippe: print(\"Guten Morgen,\", name)"
+        ],
+        solution: `name = input("Wie heißt du? ")\nprint("Guten Morgen,", name)`,
+        explain: [
+          "input fragt nach dem Namen und legt die Eingabe in die Kiste name.",
+          "print zeigt den Text und dahinter den Namen an. Das erste Komma steht im Text, das zweite trennt Text und Variable."
+        ] },
+      { t: "code", h: "Teile in Kisten",
+        task: `<p>In eine Kiste passen 25 Teile. Die erste Zeile fragt nach der Anzahl Kisten und macht schon eine Zahl daraus. Schreib darunter eine Zeile, die die Teile ausrechnet und so anzeigt (bei 4 Kisten):</p><pre class="out">Teile: 100</pre>`,
+        starter: `kisten = int(input("Wie viele Kisten? "))\n`,
+        inputs: "4",
+        need: [{ re: "kisten\\s*\\*\\s*25|25\\s*\\*\\s*kisten", msg: "Lass den Computer rechnen: kisten * 25" }],
+        tests: [{ in: ["4"], out: "Teile: 100" }, { in: ["10"], out: "Teile: 250" }],
+        hints: [
+          "Du brauchst print mit dem Text \"Teile:\", einem Komma und einer Rechnung.",
+          "Die Rechnung ist kisten * 25.",
+          "Tippe: print(\"Teile:\", kisten * 25)"
+        ],
+        solution: `kisten = int(input("Wie viele Kisten? "))\nprint("Teile:", kisten * 25)`,
+        explain: [
+          "input fragt nach, int macht aus der Eingabe eine Zahl, die landet in kisten.",
+          "print zeigt den Text an und dahinter das Ergebnis von kisten mal 25."
+        ] },
+      { t: "text", h: "Das hast du gelernt",
+        html: `<ul><li><code>input("Frage")</code> zeigt eine Frage an und wartet auf eine Eingabe.</li>
+<li>Die Eingabe legst du in eine Variable: <code>name = input("Name? ")</code></li>
+<li>input gibt <b>immer Text</b> zurück.</li>
+<li>Für Zahlen: <code>int(input("Menge? "))</code></li></ul>
+<p>Jetzt fehlt nur noch eine Sache für dein Mini-Projekt: Der Computer soll entscheiden können. Das kommt in der nächsten Lektion.</p>` },
+      { t: "quiz", q: "Welche Sätze zu input stimmen?",
+        opts: [
+          ["input zeigt eine Frage an und wartet auf eine Eingabe.", true, "Wie ein Terminal an der Maschine."],
+          ["input gibt eine Zahl zurück, wenn man eine Zahl eintippt.", false, "input gibt immer Text zurück. Für Zahlen braucht man int."],
+          ["int(input(\"Menge? \")) liefert eine Zahl, mit der man rechnen kann.", true, "int macht aus dem eingetippten Text eine Zahl."],
+          ["In der App trägt man Eingaben im Feld unter dem Editor ein.", true, "Eine Eingabe pro Zeile."],
+          ["Ohne Eingabe läuft ein Programm mit input trotzdem normal.", false, "Dann fehlt die Eingabe und es kommt ein EOFError."]
+        ] }
+    ]
+  },
+  {
+    id: "s0-l8", titel: "Wenn, dann: Entscheidungen", min: 15,
+    schritte: [
+      { t: "text", h: "Eine Prüfregel",
+        html: `<p>Bei der Qualitätsprüfung gibt es Regeln wie: <b>Wenn das Teil länger als 100 mm ist, dann aussortieren.</b></p>
+<p>Mit <button class="gl" data-g="if">if</button> (englisch „wenn“) kann der Computer so eine Regel befolgen:</p>
+<pre><code>laenge = 102
+if laenge &gt; 100:
+    print("Aussortieren")</code></pre>
+<ul><li>Hinter if steht die <button class="gl" data-g="bedingung">Bedingung</button>: <code>laenge &gt; 100</code>, also „länger als 100“.</li>
+<li>Am Ende der Zeile steht ein <b>Doppelpunkt</b>. Er heißt: Jetzt kommt das „dann“.</li>
+<li>Die Zeile darunter ist <button class="gl" data-g="einrueckung">eingerückt</button> (4 Leerzeichen). Sie wird nur ausgeführt, wenn die Bedingung stimmt.</li></ul>
+<p>Hier ist 102 größer als 100, also zeigt der Computer <i>Aussortieren</i> an. Wäre das Teil 98 mm lang, käme nichts.</p>` },
+      { t: "text", h: "Vergleichen",
+        html: `<p>Diese <button class="gl" data-g="vergleich">Vergleiche</button> brauchst du am häufigsten:</p>
+<ul><li><code>&gt;</code> größer als</li><li><code>&lt;</code> kleiner als</li><li><code>&gt;=</code> größer oder gleich</li><li><code>&lt;=</code> kleiner oder gleich</li><li><code>==</code> gleich (zwei Gleichheitszeichen!)</li></ul>
+<p class="note small">Warum zwei? Ein einzelnes <code>=</code> heißt ja schon „leg in die Kiste“. Zum Vergleichen nimmt man deshalb <code>==</code>.</p>` },
+      { t: "pick", h: "Was kommt raus?",
+        html: `<pre><code>teile = 500
+if teile &gt;= 450:
+    print("Soll erreicht")</code></pre>`,
+        mono: true,
+        opts: [
+          ["Soll erreicht", true, "Richtig. 500 ist größer oder gleich 450, die Bedingung stimmt."],
+          ["Nichts", false, "500 ist größer als 450. Die Bedingung stimmt, also wird die eingerückte Zeile ausgeführt."],
+          ["500", false, "print zeigt hier nur den Text an. teile wird nur verglichen."]
+        ] },
+      { t: "pick", h: "Und jetzt?",
+        html: `<pre><code>teile = 400
+if teile &gt;= 450:
+    print("Soll erreicht")</code></pre>`,
+        mono: true,
+        opts: [
+          ["Nichts, die Ausgabe bleibt leer", true, "Genau. 400 ist kleiner als 450. Die Bedingung stimmt nicht, also überspringt der Computer die eingerückte Zeile."],
+          ["Soll erreicht", false, "400 ist kleiner als 450. Die Bedingung stimmt nicht."],
+          ["Eine Fehlermeldung", false, "Das Programm ist richtig geschrieben. Die eingerückte Zeile wird nur übersprungen."]
+        ] },
+      { t: "text", h: "Sonst: else",
+        html: `<p>Oft willst du auch sagen, was passiert, wenn die Bedingung <b>nicht</b> stimmt. Dafür gibt es <button class="gl" data-g="else">else</button> (englisch „sonst“):</p>
+<pre><code>teile = 400
+if teile &gt;= 450:
+    print("Soll erreicht")
+else:
+    print("Soll verfehlt")</code></pre>
+<pre class="out">Soll verfehlt</pre>
+<p>else steht genau unter if, nicht eingerückt, und hat auch einen Doppelpunkt. Es wird immer genau <b>einer</b> der beiden Wege genommen.</p>` },
+      { t: "gap", h: "Zu heiß?",
+        task: `<p>Ist die Temperatur <b>größer als</b> 80 Grad, soll <i>Zu heiß</i> erscheinen. Welches Zeichen fehlt?</p>`,
+        code: `temperatur = 95\nif temperatur ___ 80:\n    print("Zu heiß")`,
+        answers: [[">"]],
+        out: "Zu heiß",
+        hints: [
+          "Gesucht ist das Zeichen für „größer als“.",
+          "Die offene Seite zeigt zur größeren Zahl, die Spitze zur kleineren.",
+          "Tippe: >"
+        ],
+        explain: "95 ist größer als 80, also stimmt die Bedingung und die eingerückte Zeile wird ausgeführt." },
+      { t: "pick", h: "Welche Version ist richtig?",
+        html: `<p>Nur eine Version funktioniert. Achte auf Doppelpunkt und Einrückung.</p>`,
+        mono: true, fix: true,
+        opts: [
+          ["if teile > 100:\n    print(\"Viel\")", true, "Richtig: Doppelpunkt am Ende, darunter 4 Leerzeichen eingerückt."],
+          ["if teile > 100\n    print(\"Viel\")", false, "Hier fehlt der Doppelpunkt am Ende der if-Zeile. Das gibt einen SyntaxError."],
+          ["if teile > 100:\nprint(\"Viel\")", false, "Hier fehlt die Einrückung. Python weiß sonst nicht, was zum if gehört. Das gibt einen IndentationError."]
+        ] },
+      { t: "code", h: "Deine erste Prüfregel",
+        task: `<p>Die ersten zwei Zeilen sind schon da. Schreib darunter die eingerückte Zeile, die <b>Zu heiß</b> anzeigt.</p><p class="small muted">Die 4 Leerzeichen am Anfang von Zeile 3 sind schon da. Tippe einfach in Zeile 3 hinter die Leerzeichen. Später rückt der Editor nach einem Doppelpunkt automatisch ein, wenn du Enter tippst.</p>`,
+        starter: `temperatur = int(input("Temperatur? "))\nif temperatur > 80:\n    `,
+        inputs: "95",
+        tests: [{ in: ["95"], out: "Zu heiß" }, { in: ["60"], out: "" }],
+        hints: [
+          "Die neue Zeile muss eingerückt sein, also mit 4 Leerzeichen anfangen.",
+          "Sie sieht aus wie ein normales print, nur weiter rechts.",
+          "Tippe in Zeile 3 hinter die Leerzeichen: print(\"Zu heiß\")"
+        ],
+        solution: `temperatur = int(input("Temperatur? "))\nif temperatur > 80:\n    print("Zu heiß")`,
+        explain: [
+          "Der Computer fragt nach der Temperatur und macht eine Zahl daraus.",
+          "Die Bedingung: Ist die Temperatur größer als 80?",
+          "Diese eingerückte Zeile kommt nur, wenn die Bedingung stimmt."
+        ] },
+      { t: "code", h: "Mit else",
+        task: `<p>Jetzt soll bei 80 Grad oder weniger <b>Alles ok</b> erscheinen. Ergänze else und die eingerückte Zeile darunter.</p>`,
+        starter: `temperatur = int(input("Temperatur? "))\nif temperatur > 80:\n    print("Zu heiß")\n`,
+        inputs: "60",
+        need: [{ re: "\\n\\s*else\\s*:", msg: "Benutze else: in einer eigenen Zeile, mit Doppelpunkt." }],
+        tests: [{ in: ["95"], out: "Zu heiß" }, { in: ["60"], out: "Alles ok" }, { in: ["80"], out: "Alles ok" }],
+        hints: [
+          "else steht genau unter if, also ganz links, und endet mit einem Doppelpunkt.",
+          "Unter else kommt eine eingerückte Zeile mit print.",
+          "Zeile 4: else: und Zeile 5: vier Leerzeichen und print(\"Alles ok\")"
+        ],
+        solution: `temperatur = int(input("Temperatur? "))\nif temperatur > 80:\n    print("Zu heiß")\nelse:\n    print("Alles ok")`,
+        explain: [
+          "Nach der Temperatur fragen und eine Zahl daraus machen.",
+          "Ist sie größer als 80?",
+          "Dann: Zu heiß.",
+          "Sonst, also bei 80 oder weniger:",
+          "Alles ok."
+        ] },
+      { t: "text", h: "Das hast du gelernt",
+        html: `<ul><li><code>if bedingung:</code> heißt „wenn das stimmt, dann …“</li>
+<li>Die Zeilen für „dann“ sind 4 Leerzeichen eingerückt.</li>
+<li><code>else:</code> heißt „sonst“ und steht genau unter if.</li>
+<li>Vergleiche: <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>==</code></li>
+<li>Doppelpunkt nicht vergessen!</li></ul>
+<p>Jetzt hast du alles beisammen für dein erstes eigenes Programm.</p>` },
+      { t: "quiz", q: "Welche Sätze zu if stimmen?",
+        opts: [
+          ["Die eingerückten Zeilen unter if laufen nur, wenn die Bedingung stimmt.", true, "Sonst werden sie übersprungen."],
+          ["Am Ende der if-Zeile steht ein Doppelpunkt.", true, "Ohne Doppelpunkt gibt es einen SyntaxError."],
+          ["Zum Vergleichen auf „gleich“ nimmt man ein einzelnes =.", false, "Ein = legt in die Kiste. Vergleichen geht mit ==."],
+          ["Bei if und else laufen immer beide Wege.", false, "Es läuft immer genau einer: entweder der if-Weg oder der else-Weg."],
+          ["else steht genau unter if und ist nicht eingerückt.", true, "Und hat ebenfalls einen Doppelpunkt."]
+        ] }
+    ]
+  },
+  {
+    id: "s0-l9", titel: "Mini-Projekt: Soll/Ist-Rechner", min: 15,
+    schritte: [
+      { t: "text", h: "Dein erstes eigenes Programm",
+        html: `<p>Jetzt baust du ein kleines Werkzeug für die Schicht. Am Ende soll es so funktionieren:</p>
+<pre class="out">Soll? 450
+Ist? 430
+Soll: 450
+Ist: 430
+Differenz: -20
+Es fehlen 20 Teile</pre>
+<p>Du brauchst dafür nur, was du schon kannst: <b>input</b>, <b>int</b>, <b>Variablen</b>, <b>Rechnen</b>, <b>print mit Komma</b> und <b>if/else</b>.</p>
+<p>Wir bauen es in drei kleinen Schritten. Jeder Schritt baut auf dem letzten auf.</p>` },
+      { t: "order", h: "Erst der Plan",
+        task: `<p>Profis planen zuerst in normaler Sprache. Bring die Schritte in die richtige Reihenfolge.</p>`,
+        lines: ["Nach dem Soll fragen", "Nach dem Ist fragen", "Differenz ausrechnen: Ist minus Soll", "Prüfen: Soll erreicht oder nicht?", "Ergebnis anzeigen"],
+        hints: [
+          "Rechnen geht erst, wenn beide Zahlen da sind.",
+          "Erst beide Fragen, dann rechnen, dann prüfen.",
+          "Reihenfolge: Soll, Ist, Differenz, prüfen, anzeigen."
+        ],
+        explain: "Genau diese Reihenfolge baust du jetzt in Python nach. Wie eine Arbeitsanweisung." },
+      { t: "code", h: "Schritt 1: Nach Soll und Ist fragen",
+        task: `<p>Die ersten beiden Zeilen fragen nach dem Soll und zeigen es an. Schreib darunter zwei Zeilen, die genauso nach dem <b>Ist</b> fragen und es anzeigen. Bei den Eingaben 450 und 430:</p><pre class="out">Soll: 450
+Ist: 430</pre>`,
+        starter: `soll = int(input("Soll? "))\nprint("Soll:", soll)\n`,
+        inputs: "450\n430",
+        need: [{ re: "ist\\s*=\\s*int\\s*\\(\\s*input", msg: "Frag in einer Zeile nach dem Ist: ist = int(input(\"Ist? \"))" }],
+        tests: [{ in: ["450", "430"], out: "Soll: 450\nIst: 430" }, { in: ["300", "320"], out: "Soll: 300\nIst: 320" }],
+        hints: [
+          "Die zwei neuen Zeilen sehen fast genauso aus wie die ersten beiden. Nur heißt es ist statt soll.",
+          "Zeile 3: ist = int(input(\"Ist? \"))",
+          "Zeile 3: ist = int(input(\"Ist? \")) und Zeile 4: print(\"Ist:\", ist)"
+        ],
+        solution: `soll = int(input("Soll? "))\nprint("Soll:", soll)\nist = int(input("Ist? "))\nprint("Ist:", ist)`,
+        explain: [
+          "Nach dem Soll fragen, eine Zahl daraus machen und in die Kiste soll legen.",
+          "Das Soll anzeigen.",
+          "Nach dem Ist fragen, eine Zahl daraus machen und in die Kiste ist legen.",
+          "Das Ist anzeigen."
+        ] },
+      { t: "pick", h: "Was ist die Differenz?",
+        html: `<p>Die Differenz rechnen wir als <b>Ist minus Soll</b>:</p><pre><code>differenz = ist - soll</code></pre><p>Soll ist 450, Ist ist 430. Was liegt danach in <code>differenz</code>?</p>`,
+        mono: true,
+        opts: [
+          ["-20", true, "Richtig. 430 - 450 = -20. Das Minus zeigt: Es fehlen Teile."],
+          ["20", false, "Das wäre Soll minus Ist. Hier rechnen wir Ist minus Soll, also 430 - 450."],
+          ["880", false, "Hier wird abgezogen, nicht addiert."]
+        ] },
+      { t: "code", h: "Schritt 2: Differenz ausrechnen",
+        task: `<p>Dein Programm von Schritt 1 ist schon da. Schreib darunter zwei Zeilen: Rechne die Differenz aus und zeig sie an. Bei 450 und 430:</p><pre class="out">Soll: 450
+Ist: 430
+Differenz: -20</pre>`,
+        starter: `soll = int(input("Soll? "))\nprint("Soll:", soll)\nist = int(input("Ist? "))\nprint("Ist:", ist)\n`,
+        inputs: "450\n430",
+        need: [{ re: "differenz\\s*=\\s*ist\\s*-\\s*soll", msg: "Rechne die Differenz in eine Variable: differenz = ist - soll" }],
+        tests: [{ in: ["450", "430"], out: "Soll: 450\nIst: 430\nDifferenz: -20" }, { in: ["450", "470"], out: "Soll: 450\nIst: 470\nDifferenz: 20" }],
+        hints: [
+          "Zuerst kommt die Rechnung in eine neue Kiste differenz, dann print.",
+          "Zeile 5: differenz = ist - soll",
+          "Zeile 5: differenz = ist - soll und Zeile 6: print(\"Differenz:\", differenz)"
+        ],
+        solution: `soll = int(input("Soll? "))\nprint("Soll:", soll)\nist = int(input("Ist? "))\nprint("Ist:", ist)\ndifferenz = ist - soll\nprint("Differenz:", differenz)`,
+        explain: [
+          "Nach dem Soll fragen.",
+          "Soll anzeigen.",
+          "Nach dem Ist fragen.",
+          "Ist anzeigen.",
+          "Ist minus Soll ausrechnen und in die Kiste differenz legen.",
+          "Die Differenz anzeigen."
+        ] },
+      { t: "code", h: "Schritt 3: Soll erreicht?",
+        task: `<p>Zum Schluss soll das Programm entscheiden:</p><ul><li>Ist das Ist <b>größer oder gleich</b> dem Soll: <b>Soll erreicht</b></li><li>Sonst: <b>Es fehlen 20 Teile</b> (mit der richtigen Zahl)</li></ul><p>Bei 450 und 430:</p><pre class="out">Soll: 450
+Ist: 430
+Differenz: -20
+Es fehlen 20 Teile</pre><p class="small muted">Wie viele fehlen, rechnest du mit soll - ist direkt in print aus.</p>`,
+        starter: `soll = int(input("Soll? "))\nprint("Soll:", soll)\nist = int(input("Ist? "))\nprint("Ist:", ist)\ndifferenz = ist - soll\nprint("Differenz:", differenz)\n`,
+        inputs: "450\n430",
+        need: [{ re: "\\bif\\b", msg: "Benutze if, damit das Programm entscheiden kann." }, { re: "\\belse\\s*:", msg: "Benutze else: für den Fall, dass das Soll nicht erreicht ist." }],
+        tests: [
+          { in: ["450", "430"], out: "Soll: 450\nIst: 430\nDifferenz: -20\nEs fehlen 20 Teile" },
+          { in: ["450", "470"], out: "Soll: 450\nIst: 470\nDifferenz: 20\nSoll erreicht" },
+          { in: ["450", "450"], out: "Soll: 450\nIst: 450\nDifferenz: 0\nSoll erreicht" }
+        ],
+        hints: [
+          "Die Bedingung heißt: ist >= soll. Am Ende der Zeile kommt ein Doppelpunkt.",
+          "Unter if: print(\"Soll erreicht\") eingerückt. Dann else: und darunter eingerückt das zweite print.",
+          "Das zweite print: print(\"Es fehlen\", soll - ist, \"Teile\")"
+        ],
+        solution: `soll = int(input("Soll? "))\nprint("Soll:", soll)\nist = int(input("Ist? "))\nprint("Ist:", ist)\ndifferenz = ist - soll\nprint("Differenz:", differenz)\nif ist >= soll:\n    print("Soll erreicht")\nelse:\n    print("Es fehlen", soll - ist, "Teile")`,
+        explain: [
+          "Nach dem Soll fragen.",
+          "Soll anzeigen.",
+          "Nach dem Ist fragen.",
+          "Ist anzeigen.",
+          "Differenz ausrechnen.",
+          "Differenz anzeigen.",
+          "Wenn das Ist größer oder gleich dem Soll ist …",
+          "… dann: Soll erreicht.",
+          "Sonst …",
+          "… ausrechnen, wie viele fehlen, und mit Text davor und dahinter anzeigen."
+        ] },
+      { t: "text", h: "Geschafft!",
+        html: `<p>Du hast dein erstes eigenes Programm gebaut. Es fragt nach, rechnet und entscheidet. Genau so arbeiten auch große Programme, nur mit mehr Zeilen.</p>
+<p>Probier es ruhig noch ein paar Mal mit <b>Ausführen</b> und eigenen Zahlen im Feld Eingaben aus.</p>
+<p><b>Ideen zum Weiterspielen</b> in der Spielwiese (unter Mehr):</p>
+<ul><li>Zusätzlich nach dem Ausschuss fragen und ihn vom Ist abziehen.</li>
+<li>Eine dritte Meldung, wenn das Soll weit übertroffen wurde.</li></ul>
+<p>Mit Stufe 0 bist du fertig. In Stufe 1 lernst du, Schritte zu wiederholen, Listen zu benutzen und eigene Befehle zu bauen.</p>` },
+      { t: "quiz", q: "Welche Sätze zu deinem Soll/Ist-Rechner stimmen?",
+        opts: [
+          ["int(input(…)) sorgt dafür, dass man mit der Eingabe rechnen kann.", true, "input gibt Text, int macht eine Zahl daraus."],
+          ["differenz = ist - soll ergibt eine negative Zahl, wenn Teile fehlen.", true, "Zum Beispiel 430 - 450 = -20."],
+          ["Bei Ist gleich Soll zeigt das Programm Es fehlen 0 Teile an.", false, "Bei >= gilt auch Gleichstand als erreicht. Es zeigt Soll erreicht an."],
+          ["print(\"Es fehlen\", 20, \"Teile\") zeigt Es fehlen 20 Teile an.", true, "Kommas trennen die Teile, print setzt Leerzeichen dazwischen."],
+          ["Die Reihenfolge der Zeilen ist egal, der Computer sortiert sie.", false, "Er arbeitet von oben nach unten. Erst fragen, dann rechnen."]
         ] }
     ]
   }
