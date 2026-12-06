@@ -56,12 +56,24 @@
   const lessonsOf = (sid) => NW.LEKTIONEN[sid] || [];
   const allLessons = () => stufen.flatMap((s) => lessonsOf(s.id).map((l, i) => ({ s, l, i })));
   const findLesson = (lid) => allLessons().find((x) => x.l.id === lid);
-  function nextLesson() {
+  // Nächste Lektion: in der ersten Stufe, die noch offene Lektionen hat.
+  // Dort zuerst eine begonnene Lektion, sonst die erste offene.
+  // Mit "after" (Lektions-ID): die nächste offene Lektion nach dieser, in Reihenfolge.
+  function nextLesson(after) {
     const list = allLessons();
-    return list.find((x) => S.pos[x.l.id] != null && !S.done[x.l.id]) || list.find((x) => !S.done[x.l.id]) || null;
+    if (after) {
+      const i = list.findIndex((x) => x.l.id === after);
+      const nx = list.slice(i + 1).find((x) => !S.done[x.l.id]);
+      if (nx) return nx;
+    }
+    const first = list.find((x) => !S.done[x.l.id]);
+    if (!first) return null;
+    return list.find((x) => x.s.id === first.s.id && S.pos[x.l.id] != null && !S.done[x.l.id]) || first;
   }
+  // Übungen = alles, was man selbst lösen kann (nicht Text und nicht Quiz)
+  const EX_TYPES = ["code", "pick", "gap", "order"];
   const exKey = (lid, i) => `${lid}:${i}`;
-  const countEx = () => allLessons().reduce((n, x) => n + x.l.schritte.filter((st) => st.t === "code").length, 0);
+  const countEx = () => allLessons().reduce((n, x) => n + x.l.schritte.filter((st) => EX_TYPES.includes(st.t)).length, 0);
 
   // ---------- Lernzeit messen ----------
   let lastAct = Date.now();
@@ -236,8 +248,9 @@
     delete S.pos[L.id];
     L.schritte.forEach((st, i) => { if (st.t === "quiz") { const id = exKey(L.id, i); if (!S.cards[id]) S.cards[id] = { box: 0, due: addDays(t, BOX_DAYS[0]) }; } });
     save();
-    const x = findLesson(L.id); const nx = nextLesson();
-    const ex = L.schritte.map((st, i) => (st.t === "code" ? exKey(L.id, i) : null)).filter(Boolean);
+    const x = findLesson(L.id); const nx = nextLesson(L.id);
+    const ex = L.schritte.map((st, i) => (EX_TYPES.includes(st.t) ? exKey(L.id, i) : null)).filter(Boolean);
+    const hasQuiz = L.schritte.some((st) => st.t === "quiz");
     const solved = ex.filter((k) => S.solved[k]).length;
     view = { name: "lessonDone" };
     document.body.classList.add("in-lesson"); tabbar.hidden = true;
@@ -245,8 +258,9 @@
       <div class="badge" aria-hidden="true">${icon("check")}</div>
       <h2>Lektion geschafft</h2>
       <p class="muted">${esc(L.titel)} · Stufe ${x.s.nr}</p>
-      <div class="card stack"><p><b>${solved} von ${ex.length}</b> Übungen selbst gelöst.</p>
-      <p class="small muted">Die Quizfragen kommen ab morgen in die Wiederholung, damit du sie dir dauerhaft merkst.</p></div>
+      ${ex.length || hasQuiz ? `<div class="card stack">
+      ${ex.length ? `<p><b>${solved} von ${ex.length}</b> Übungen selbst gelöst.</p><p class="small muted">Selbst gelöst heißt: ohne die Lösung anzusehen. Beim Antippen zählt der erste Versuch.</p>` : ""}
+      ${hasQuiz ? `<p class="small muted">Die Quizfragen kommen ab morgen in die Wiederholung, damit du sie dir dauerhaft merkst.</p>` : ""}</div>` : ""}
       ${nx ? `<button class="btn" data-open="${nx.l.id}">Nächste Lektion: ${esc(nx.l.titel)}</button>` : ""}
       <button class="btn ghost" data-go="home">Zur Startseite</button></section>`;
     $$("[data-open]", app).forEach((b) => b.addEventListener("click", () => openLesson(b.dataset.open)));
@@ -310,6 +324,9 @@
   const normQ = (s) => String(s).replace(/[„“”″]/g, '"').replace(/[‚‘’′]/g, "'").replace(/\s+/g, " ").trim();
   const reduce = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
+  // Leichte Übung als "selbst gelöst" merken (zählt auf der Abschlussseite und der Startseite)
+  function markSolved() { const k = exKey(view.lid, view.step); if (!S.solved[k]) { S.solved[k] = today(); save(); } }
+
   // "Was kommt raus?" – eine Antwort antippen. Falsche Antwort: Erklärung, nochmal versuchen.
   function renderPick(box, st, ui) {
     if (!ui.order) ui.order = st.fix ? st.opts.map((_, i) => i) : shuffle(st.opts.map((_, i) => i));
@@ -326,7 +343,7 @@
       <div class="help"></div>`;
     $$(".opt.pick", box).forEach((b) => b.addEventListener("click", () => {
       const oi = Number(b.dataset.oi);
-      if (st.opts[oi][1]) ui.correct = oi; else ui.tried.push(oi);
+      if (st.opts[oi][1]) { ui.correct = oi; if (!ui.tried.length) markSolved(); } else ui.tried.push(oi);
       renderPick(box, st, ui); updateNext();
       const t = $(`[data-oi="${oi}"]`, box); if (t) { t.scrollIntoView({ block: "nearest", behavior: reduce() }); }
       const fb = $(".pfb", box); if (fb) fb.setAttribute("tabindex", "-1");
@@ -359,6 +376,7 @@
       ui.tries = (ui.tries || 0) + 1;
       ui.ok = st.answers.map((a, i) => a.some((x) => normQ(x) === normQ(ui.vals[i])));
       ui.checked = true; ui.correct = ui.ok.every(Boolean);
+      if (ui.correct && !ui.solShown) markSolved();
       renderGap(box, st, ui); updateNext();
       if (!ui.correct) { const bad = $(".gapin.bad", box); if (bad) bad.focus(); }
       else { const fb = $(".gfb", box); fb.scrollIntoView({ block: "nearest", behavior: reduce() }); }
@@ -392,6 +410,7 @@
     const ob = $('[data-act="ocheck"]', box);
     if (ob) ob.addEventListener("click", () => {
       ui.checked = true; ui.correct = ui.cur.every((v, i) => v === i);
+      if (ui.correct && !ui.solShown) markSolved();
       renderOrder(box, st, ui); updateNext();
       const fb = $(".ofb", box); fb.scrollIntoView({ block: "nearest", behavior: reduce() });
     });

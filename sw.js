@@ -1,5 +1,5 @@
 // Offline-Cache. Bei JEDER Änderung an App-Dateien die Versionsnummer hochzählen.
-const CACHE = "neuralworks-v7";
+const CACHE = "neuralworks-v8";
 const PYODIDE = "neuralworks-pyodide-314.0.8";
 const FILES = ["./", "index.html", "styles.css", "manifest.json", "js/app.js", "js/py.js", "js/pyworker.js",
   "data/stufen.js", "data/glossar.js", "data/s0.js", "data/s1.js", "data/s1b.js", "data/s2.js", "data/dateien.mjs", "fonts/bricolage.woff2", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
