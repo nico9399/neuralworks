@@ -1,7 +1,11 @@
-// Neuralworks – die 8 Stufen des Lernpfads
+// Neuralworks – Stufe 0 (Einstieg) und die 8 Stufen des Lernpfads
 // Lektionen der einzelnen Stufen stehen in data/s1.js, data/s2.js, ...
 window.NW = window.NW || {};
 NW.STUFEN = [
+  { id: "s0", nr: 0, titel: "Erste Schritte", kurz: "Ganz ohne Vorwissen, eine neue Sache pro Lektion",
+    ziel: "Du verstehst, wie ein Programm arbeitet, und schreibst deine ersten Zeilen selbst.",
+    projekt: "Soll/Ist-Rechner für deine Schicht", zeit: "Dez 2026",
+    hinweis: "Probelektionen: Lektion 1 und 2 sind fertig. Die übrigen 7 folgen, wenn das Tempo für dich passt." },
   { id: "s1", nr: 1, titel: "Python-Start", kurz: "Variablen, Entscheidungen, Schleifen, Funktionen",
     ziel: "Du schreibst kleine Python-Programme selbst und verstehst jede Zeile.",
     projekt: "Schicht- und Überstunden-Rechner", zeit: "Dez 2026 bis Mrz 2027" },
