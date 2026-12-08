@@ -15,7 +15,7 @@ Lern-App für den Weg zum **KI-Spezialisten für Unternehmen**: Python ab null, 
 6. **Automatische Prüfung** jeder Übung mit Testeingaben. Fehlermeldungen werden auf Deutsch erklärt, die Fehlerzeile wird markiert.
 7. **Tipps in 3 Stufen** und eine **Lösung mit Erklärung jeder Zeile**.
 8. **Quiz** mit 5 Aussagen, davon 1 bis 4 richtig, jede Aussage mit Begründung.
-9. **Wiederholen**: Quizfragen kommen nach 1, 3, 7, 21 und 60 Tagen wieder.
+9. **Wiederholen**: Quizfragen und die leichten Übungen (antippen, Lücke, Reihenfolge) kommen nach 1, 3, 7, 21 und 60 Tagen wieder. Richtig zählt nur der erste Versuch ohne Lösung, sonst kommt die Karte am nächsten Tag wieder.
 10. **Wochenziel** mit gemessener aktiver Lernzeit.
 11. **Spielwiese** zum freien Ausprobieren.
 12. **Sicherung** als JSON-Datei (Teilen-Menü am iPhone), Laden einer Sicherung.
