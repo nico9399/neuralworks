@@ -4,6 +4,7 @@
 //   pick  = „Was kommt raus?“ – eine Antwort antippen (opts: [Text, richtig?, Erklärung])
 //   gap   = Lücke füllen (code mit ___, answers: erlaubte Antworten je Lücke)
 //   order = Zeilen in die richtige Reihenfolge bringen (lines in richtiger Reihenfolge)
+//   find  = Fehler finden: falsche Zeile antippen (lines, bad = Nummer ab 0, fix, why, ok = Erklärungen für richtige Zeilen)
 window.NW = window.NW || {};
 NW.LEKTIONEN = NW.LEKTIONEN || {};
 NW.LEKTIONEN.s0 = [
@@ -148,6 +149,18 @@ print("läuft")</code></pre><p>Wie sieht die Ausgabe aus?</p>`,
           ["Linie 3 läuft", false, "Jedes print beginnt eine neue Zeile. Die Texte stehen also untereinander."],
           ["\"Linie 3\"\n\"läuft\"", false, "Die Anführungszeichen werden nicht angezeigt."]
         ] },
+      { t: "find", h: "Fehler finden: Wo hakt es?",
+        task: `<p>Neue Übung: Eine Zeile in diesem Programm ist falsch. Tippe sie an.</p><p class="small muted">Denk an die drei Teile von print: das Wort print, die Klammern und die Anführungszeichen.</p>`,
+        lines: ["print(\"Guten Morgen\")", "print(\"Linie 4 läuft\")", "print(Schicht 2)", "print(\"Feierabend\")"],
+        bad: 2,
+        fix: "print(\"Schicht 2\")",
+        why: "Bei Schicht 2 fehlen die Anführungszeichen. Ohne sie weiß der Computer nicht, dass das ein Text ist, und meldet einen Fehler.",
+        ok: { 0: "print, Klammern, Text in Anführungszeichen: alles da.", 1: "Alles da. Zahlen und Umlaute im Text sind kein Problem.", 3: "Auch das Ausrufezeichen darf im Text stehen." },
+        hints: [
+          "Prüf bei jeder Zeile: Steht der Text zwischen zwei Anführungszeichen?",
+          "Schau dir die Zeile mit der Schicht genau an.",
+          "Zeile 3: Dort fehlen die Anführungszeichen."
+        ] },
       { t: "text", h: "Jetzt tippst du selbst",
         html: `<p>Gleich schreibst du deine erste Zeile selbst. So geht's:</p>
 <ol><li>Tippe in das Feld mit dem Code. Das ist der <button class="gl" data-g="editor">Editor</button>.</li>
@@ -240,6 +253,18 @@ print("Linie 4")</code></pre><p>Was ist in Zeile 2 falsch?</p>`,
           ["SyntaxError, weil die Klammer am Ende fehlt", true, "Genau. Die Klammer wird geöffnet, aber nie geschlossen. Die Schreibweise stimmt also nicht."],
           ["NameError, weil print unbekannt ist", false, "print ist richtig geschrieben, das kennt der Computer. Es fehlt ein Zeichen am Ende."],
           ["Gar keine, der Computer ergänzt die Klammer", false, "Der Computer ergänzt nie etwas von selbst. Er macht genau, was dasteht."]
+        ] },
+      { t: "find", h: "Fehler finden: Name unbekannt",
+        task: `<p>Der Computer meldet:</p><div class="errbox"><b>NameError</b><code class="block">name 'prnt' is not defined</code></div><p>Tippe die Zeile an, in der der Fehler steckt.</p>`,
+        lines: ["print(\"Auftrag 4711\")", "print(\"Teile: 350\")", "prnt(\"Status: fertig\")"],
+        bad: 2,
+        fix: "print(\"Status: fertig\")",
+        why: "In Zeile 3 fehlt das i in print. Die Meldung verrät es: Sie nennt das Wort prnt, das kennt der Computer nicht.",
+        ok: { 0: "print ist richtig geschrieben. Die Zahl im Text ist kein Problem.", 1: "Diese Zeile ist richtig. Schau, welches Wort in der Meldung steht." },
+        hints: [
+          "Die Meldung nennt ein Wort in Anführungszeichen. Such dieses Wort im Programm.",
+          "Gesucht ist das Wort prnt.",
+          "Zeile 3: prnt statt print."
         ] },
       { t: "gap", h: "Repariere die Zeile",
         task: `<p>Hier fehlt am Ende ein Zeichen. Tippe es in das Kästchen.</p>`,
@@ -359,6 +384,19 @@ Linie 4</pre>`,
           ["20", false, "Das wäre (2 + 3) * 4. Ohne Klammern wird aber zuerst mal gerechnet."],
           ["234", false, "Hier wird gerechnet, nicht aneinandergehängt."]
         ] },
+      { t: "find", h: "Fehler finden: Kein Fehler und trotzdem falsch",
+        task: `<p>Eine Maschine braucht 2,5 Minuten pro Teil. Das Programm soll ausrechnen, wie lange 4 Teile dauern. Es kommt <b>keine</b> Fehlermeldung, aber die Ausgabe ist komisch:</p><pre class="out">Dauer in Minuten:
+2 20</pre><p>Tippe die Zeile an, die falsch ist.</p>`,
+        lines: ["print(\"Dauer in Minuten:\")", "print(2,5 * 4)"],
+        bad: 1,
+        fix: "print(2.5 * 4)",
+        why: "Python schreibt Kommazahlen mit Punkt. Mit Komma denkt Python, es sind zwei Dinge: die 2 und die Rechnung 5 * 4. Deshalb zeigt es 2 und 20 an. Richtig ist 2.5, dann kommt 10.0 heraus.",
+        ok: { 0: "Diese Zeile zeigt nur einen Text an. Sie stimmt." },
+        hints: [
+          "Wie schreibt Python Kommazahlen?",
+          "Python nimmt einen Punkt statt eines Kommas.",
+          "Zeile 2: 2,5 muss 2.5 heißen."
+        ] },
       { t: "code", h: "Teile der Früh- und Spätschicht",
         task: `<p>Die Frühschicht hat 350 Teile gefertigt, die Spätschicht 410. Lass den Computer die Summe ausrechnen. Schreib die Rechnung in print, nicht das Ergebnis.</p><pre class="out">760</pre>`,
         starter: `# Schreib deine Zeile hier drunter\n`,
@@ -472,6 +510,18 @@ print(teile)</code></pre>`,
           ["teile_pro_kiste", true, "Richtig. Klein geschrieben, Unterstriche statt Leerzeichen."],
           ["teile pro kiste", false, "Leerzeichen sind in Namen nicht erlaubt. Nimm Unterstriche: teile_pro_kiste"],
           ["2schicht", false, "Ein Name darf nicht mit einer Ziffer anfangen. Besser: schicht2"]
+        ] },
+      { t: "find", h: "Fehler finden: Tippfehler im Namen",
+        task: `<p>Das Programm soll die guten Teile anzeigen. Der Computer meldet:</p><div class="errbox"><b>NameError</b><code class="block">name 'auschuss' is not defined</code></div><p>Tippe die Zeile an, die du reparieren musst.</p>`,
+        lines: ["teile = 350", "ausschuss = 12", "gut = teile - auschuss", "print(gut)"],
+        bad: 2,
+        fix: "gut = teile - ausschuss",
+        why: "In Zeile 3 fehlt ein s: auschuss statt ausschuss. Für den Computer ist das eine ganz andere Kiste, und die gibt es nicht. Der Name muss genau gleich geschrieben sein.",
+        ok: { 0: "Hier wird die Kiste teile gefüllt. Das stimmt.", 1: "Hier heißt die Kiste ausschuss, mit zwei s. So ist es richtig. Wo steht der Name anders?", 3: "print(gut) zeigt den Inhalt der Kiste gut an. Das stimmt." },
+        hints: [
+          "Vergleiche den Namen in der Meldung mit den Namen im Programm.",
+          "Zähle die s in ausschuss in Zeile 2 und in Zeile 3.",
+          "Zeile 3: auschuss statt ausschuss."
         ] },
       { t: "code", h: "Rechne mit den Kisten",
         task: `<p>Zwei Kisten sind schon gefüllt. Schreib darunter zwei Zeilen:</p><ol><li>Leg die Summe von <code>frueh</code> und <code>spaet</code> in eine Kiste <code>gesamt</code>.</li><li>Zeig <code>gesamt</code> an.</li></ol><pre class="out">760</pre>`,
@@ -741,6 +791,18 @@ print(int(menge) + 5)</code></pre>`,
           ["255", false, "Ohne int würden zwei Texte aneinandergeklebt. Hier macht int aber vorher eine Zahl daraus."],
           ["Eine Fehlermeldung", false, "Ohne int gäbe es einen TypeError. Mit int ist menge eine Zahl, und das Rechnen klappt."]
         ] },
+      { t: "find", h: "Fehler finden: Text plus Zahl",
+        task: `<p>Der Computer meldet einen <b>TypeError</b>. Tippe die Zeile an, die falsch ist.</p>`,
+        lines: ["frueh = 400", "spaet = 360", "gesamt = frueh + spaet", "print(\"Gesamt: \" + gesamt)"],
+        bad: 3,
+        fix: "print(\"Gesamt:\", gesamt)",
+        why: "In Zeile 4 wird ein Text mit einer Zahl per + verbunden. Das geht nicht. Mit einem Komma statt + zeigt print beides nacheinander an.",
+        ok: { 0: "Hier kommt eine Zahl in die Kiste. Das stimmt.", 1: "Hier kommt eine Zahl in die Kiste. Das stimmt.", 2: "Zwei Zahlen mit + addieren ist völlig in Ordnung: 760." },
+        hints: [
+          "Wo wird ein Text mit einer Zahl gemischt?",
+          "Schau auf das + in der print-Zeile.",
+          "Zeile 4: Text + Zahl. Richtig ist ein Komma."
+        ] },
       { t: "code", h: "Text und Zahl anzeigen",
         task: `<p>Die Variable <code>teile</code> ist schon da. Schreib darunter eine Zeile, die diese Ausgabe erzeugt. Nimm dafür die Variable und ein Komma.</p><pre class="out">Teile heute: 480</pre>`,
         starter: `teile = 480\n`,
@@ -851,6 +913,18 @@ print(menge + menge)</code></pre><p>Du tippst ein: <b>5</b>. Was zeigt print an?
         ],
         out: "Teile? 500\nAusschuss? 12\nGute Teile: 488",
         explain: "So sieht es aus, wenn man 500 und 12 eintippt. Erst fragen, dann rechnen, dann anzeigen." },
+      { t: "find", h: "Fehler finden: Die Spur zurückverfolgen",
+        task: `<p>Du tippst als Eingabe <b>50</b> ein. Der Computer meldet:</p><div class="errbox"><b>TypeError in Zeile 3</b></div><p>Der Fehler zeigt sich in Zeile 3. Repariert werden muss aber eine andere Zeile. Welche?</p>`,
+        lines: ["menge = input(\"Wie viele Teile? \")", "ausschuss = 4", "gut = menge - ausschuss", "print(\"Gute Teile:\", gut)"],
+        bad: 0,
+        fix: "menge = int(input(\"Wie viele Teile? \"))",
+        why: "input gibt immer Text zurück, also steckt \"50\" als Text in der Kiste menge. Mit Text kann Zeile 3 nicht rechnen. Repariert wird deshalb Zeile 1: Mit int wird aus dem Text eine Zahl.",
+        ok: { 1: "Hier kommt die Zahl 4 in die Kiste. Das stimmt.", 2: "Hier meldet der Computer den Fehler. Die Zeile selbst ist aber richtig: Minus rechnen klappt, wenn menge eine Zahl ist. Woher kommt menge?", 3: "Die Zeile kommt gar nicht mehr dran, weil das Programm vorher stoppt." },
+        hints: [
+          "Was gibt input zurück: Text oder Zahl?",
+          "In Zeile 3 ist menge noch Text. Wo wird menge gefüllt?",
+          "Zeile 1: Dort fehlt int(...) um input."
+        ] },
       { t: "code", h: "Begrüßung",
         task: `<p>Die erste Zeile fragt schon nach dem Namen. Schreib darunter eine Zeile, die <b>Guten Morgen,</b> und den Namen anzeigt. Bei der Eingabe Nico also:</p><pre class="out">Guten Morgen, Nico</pre><p class="small muted">Im Feld Eingaben steht schon Nico. Du kannst dort auch einen anderen Namen eintragen.</p>`,
         starter: `name = input("Wie heißt du? ")\n`,
@@ -963,6 +1037,18 @@ else:
           ["if teile > 100:\n    print(\"Viel\")", true, "Richtig: Doppelpunkt am Ende, darunter 4 Leerzeichen eingerückt."],
           ["if teile > 100\n    print(\"Viel\")", false, "Hier fehlt der Doppelpunkt am Ende der if-Zeile. Das gibt einen SyntaxError."],
           ["if teile > 100:\nprint(\"Viel\")", false, "Hier fehlt die Einrückung. Python weiß sonst nicht, was zum if gehört. Das gibt einen IndentationError."]
+        ] },
+      { t: "find", h: "Fehler finden: Ein Gleichheitszeichen zu wenig",
+        task: `<p>Das Programm soll prüfen, ob genau 450 Teile gefertigt wurden. Der Computer meldet einen <b>SyntaxError</b>. Tippe die falsche Zeile an.</p>`,
+        lines: ["teile = 450", "if teile = 450:", "    print(\"Genau Soll\")"],
+        bad: 1,
+        fix: "if teile == 450:",
+        why: "Zum Vergleichen braucht man zwei Gleichheitszeichen: ==. Ein einzelnes = heißt „leg in die Kiste“ und darf hinter if nicht stehen.",
+        ok: { 0: "Hier wird 450 in die Kiste gelegt. Dafür ist ein einzelnes = genau richtig.", 2: "Eingerückt mit 4 Leerzeichen, Text in Anführungszeichen: Das stimmt." },
+        hints: [
+          "Hinter if wird verglichen. Wie viele Gleichheitszeichen braucht ein Vergleich?",
+          "Schau auf die if-Zeile.",
+          "Zeile 2: = muss == heißen."
         ] },
       { t: "code", h: "Deine erste Prüfregel",
         task: `<p>Die ersten zwei Zeilen sind schon da. Schreib darunter die eingerückte Zeile, die <b>Zu heiß</b> anzeigt.</p><p class="small muted">Die 4 Leerzeichen am Anfang von Zeile 3 sind schon da. Tippe einfach in Zeile 3 hinter die Leerzeichen. Später rückt der Editor nach einem Doppelpunkt automatisch ein, wenn du Enter tippst.</p>`,
