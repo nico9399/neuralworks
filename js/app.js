@@ -10,6 +10,26 @@
   const fresh = () => ({ v: 1, done: {}, pos: {}, solved: {}, code: {}, cards: {}, mins: {}, goal: 90, play: "", playIn: "" });
   let S = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) { /* privater Modus o. ä. */ }
+  // Neue Schritte in bestehenden Lektionen verschieben die Nummern der folgenden Schritte.
+  // Damit Fortschritt, gelöste Übungen und Wiederholungskarten passen, werden die Nummern einmalig angepasst.
+  // Format: Migrationsname -> { Lektions-ID: [Nummern der neuen Schritte, in der neuen Zählung] }
+  const MIGRATIONS = {
+    find1: { "s0-l2": [6], "s0-l3": [5], "s0-l4": [7], "s0-l5": [7], "s0-l6": [7], "s0-l7": [7], "s0-l8": [7] }
+  };
+  (function migrate() {
+    S.mig = S.mig || [];
+    Object.entries(MIGRATIONS).forEach(([name, ins]) => {
+      if (S.mig.includes(name)) return;
+      const shift = (lid, i) => { let n = i; (ins[lid] || []).slice().sort((a, b) => a - b).forEach((k) => { if (n >= k) n++; }); return n; };
+      ["solved", "code", "cards"].forEach((f) => {
+        const out = {};
+        Object.entries(S[f] || {}).forEach(([k, v]) => { const [lid, i] = k.split(":"); out[ins[lid] && i != null ? `${lid}:${shift(lid, Number(i))}` : k] = v; });
+        S[f] = out;
+      });
+      Object.keys(S.pos || {}).forEach((lid) => { if (ins[lid]) S.pos[lid] = shift(lid, S.pos[lid]); });
+      S.mig.push(name);
+    });
+  })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Speichern nicht möglich (Speicher voll oder privater Modus)."); } }
 
   // ---------- Hilfen ----------
@@ -74,7 +94,7 @@
     return list.find((x) => x.s.id === first.s.id && S.pos[x.l.id] != null && !S.done[x.l.id]) || first;
   }
   // Übungen = alles, was man selbst lösen kann (nicht Text und nicht Quiz)
-  const EX_TYPES = ["code", "pick", "gap", "order"];
+  const EX_TYPES = ["code", "pick", "gap", "order", "find"];
   const exKey = (lid, i) => `${lid}:${i}`;
   // Was in die Wiederholung kommt: Quizfragen und die leichten Übungen (Code-Übungen nicht)
   const CARD_TYPES = ["quiz", "pick", "gap", "order"];
@@ -205,6 +225,7 @@
     if (st.t === "pick") renderPick(box, st, ui);
     if (st.t === "gap") renderGap(box, st, ui);
     if (st.t === "order") renderOrder(box, st, ui);
+    if (st.t === "find") renderFind(box, st, ui);
     if (st.t === "code") renderCode(box, st, exKey(L.id, view.step), ui);
     if (st.t === "quiz") renderQuiz(box, st, ui, () => updateNext());
     bindGlossary(box);
@@ -219,7 +240,7 @@
     if (st.t === "code") return !!(S.solved[exKey(L.id, view.step)] || ui.solShown);
     if (st.t === "quiz") return !!ui.checked;
     if (st.t === "pick") return ui.correct != null;
-    if (st.t === "gap" || st.t === "order") return !!(ui.correct || ui.solShown);
+    if (st.t === "gap" || st.t === "order" || st.t === "find") return !!(ui.correct || ui.solShown);
     return true;
   }
   function updateNext() {
@@ -236,7 +257,8 @@
         quiz: "Wähle deine Antworten und tippe auf Antworten prüfen.",
         pick: "Tippe die richtige Antwort an. Falsch ist nicht schlimm, du darfst nochmal.",
         gap: "Fülle die Lücke und tippe auf Prüfen. Wenn du hängst: Tipp oder Lösung.",
-        order: "Bring die Zeilen in die richtige Reihenfolge und tippe auf Prüfen." }[st.t] || "";
+        order: "Bring die Zeilen in die richtige Reihenfolge und tippe auf Prüfen.",
+        find: "Tippe die Zeile an, in der der Fehler steckt. Falsch ist nicht schlimm, du darfst nochmal." }[st.t] || "";
       $(".lnav").after(p);
     }
   }
@@ -426,6 +448,38 @@
       const fb = $(".ofb", box); fb.scrollIntoView({ block: "nearest", behavior: reduce() });
     });
     helpBlock(box, st, ui, solHtml, () => { ui.cur = st.lines.map((_, i) => i); ui.correct = true; ui.checked = true; renderOrder(box, st, ui); });
+  }
+
+  // "Fehler finden": Code wird gezeigt, man tippt die falsche Zeile an und bekommt erklärt, warum.
+  // Felder: lines (Code-Zeilen), bad (Nummer der falschen Zeile, ab 0), why (Erklärung), fix (richtige Zeile),
+  //         ok (optional: { Zeilennummer: Erklärung, warum diese Zeile stimmt }), hints
+  function renderFind(box, st, ui) {
+    if (!ui.tried) ui.tried = [];
+    const found = !!ui.correct;
+    const fixHtml = `<p class="small"><b>Die falsche Zeile:</b></p><pre class="findfix bad"><code>${esc(st.lines[st.bad])}</code></pre>
+      <p class="small"><b>So ist sie richtig:</b></p><pre class="findfix good"><code>${esc(st.fix)}</code></pre><p>${esc(st.why)}</p>`;
+    box.innerHTML = `<h2>${esc(st.h)}</h2><div class="prose task">${st.task}</div>
+      <ol class="findlist" aria-label="Programm, tippe die falsche Zeile an">${st.lines.map((l, i) => {
+        const tried = ui.tried.includes(i); const hit = found && i === st.bad;
+        const note = hit ? `<span class="verdict">${icon("check", "inl")} ${ui.solShown ? "Hier steckt der Fehler" : "Gefunden! Hier steckt der Fehler"}</span>`
+          : tried ? `<span class="verdict">${icon("x", "inl")} Nicht hier, diese Zeile stimmt</span>${st.ok && st.ok[i] ? `<span class="why">${esc(st.ok[i])}</span>` : ""}` : "";
+        return `<li><button class="frow${hit ? " hit" : ""}${tried ? " miss" : ""}" data-li="${i}" ${tried || found ? "disabled" : ""}>
+          <span class="onum" aria-hidden="true">${i + 1}</span><span class="sr-only">Zeile ${i + 1}: </span>
+          <span class="grow"><span class="fcode">${esc(l)}</span>${note}</span></button></li>`;
+      }).join("")}</ol>
+      <div class="ffb" aria-live="polite">${found ? `<div class="fb ${ui.solShown ? "neutral" : "good"}">${icon("check")} ${ui.solShown ? "Lösung angezeigt. Schau sie dir in Ruhe an." : ui.tried.length ? "Geschafft." : "Richtig, gleich beim ersten Mal!"}</div>${fixHtml}` : ui.tried.length ? `<p class="muted small">Tippe eine andere Zeile an.</p>` : ""}</div>
+      <div class="help"></div>`;
+    $$(".frow", box).forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.li);
+      if (i === st.bad) { ui.correct = true; if (!ui.tried.length) markSolved(); } else ui.tried.push(i);
+      renderFind(box, st, ui); updateNext();
+      // Fokus nicht verlieren (Tastatur, Bildschirmleser): bei Treffer zur Rückmeldung, sonst zur nächsten offenen Zeile
+      const t = i === st.bad ? $(".ffb", box) : $(`[data-li="${i}"]`, box);
+      if (t) t.scrollIntoView({ block: "nearest", behavior: reduce() });
+      if (i === st.bad) { const fb = $(".ffb", box); fb.setAttribute("tabindex", "-1"); fb.focus({ preventScroll: true }); }
+      else { const nx = $$(".frow:not(:disabled)", box).find((x) => Number(x.dataset.li) > i) || $(".frow:not(:disabled)", box); if (nx) nx.focus({ preventScroll: true }); }
+    }));
+    helpBlock(box, st, ui, found ? null : fixHtml, () => { ui.correct = true; renderFind(box, st, ui); });
   }
 
   // ---------- Wörterbuch ----------
