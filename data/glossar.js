@@ -26,5 +26,15 @@ NW.GLOSSAR = {
   else: { wort: "else", text: "Englisch für „sonst“. Die eingerückten Zeilen darunter laufen, wenn die Bedingung bei if nicht stimmt. Steht genau unter if.", bsp: "else:" },
   bedingung: { wort: "Bedingung", text: "Eine Frage, die mit Ja oder Nein beantwortet wird, zum Beispiel „Ist laenge größer als 100?“", bsp: "laenge > 100" },
   vergleich: { wort: "Vergleich", text: "> größer, < kleiner, >= größer oder gleich, <= kleiner oder gleich, == gleich. Zum Vergleichen immer zwei Gleichheitszeichen." },
-  einrueckung: { wort: "Einrückung", text: "Leerzeichen am Anfang einer Zeile, in Python immer 4. Sie zeigen, welche Zeilen zu einem if oder else gehören."}
+  einrueckung: { wort: "Einrückung", text: "Leerzeichen am Anfang einer Zeile, in Python immer 4. Sie zeigen, welche Zeilen zu einem if oder else gehören."},
+  truefalse: { wort: "True und False", text: "Die Antwort auf einen Vergleich: True heißt wahr, also Ja. False heißt falsch, also Nein. Immer mit großem Anfangsbuchstaben und ohne Anführungszeichen.", bsp: "print(5 > 3)  ergibt True" },
+  ungleich: { wort: "ungleich (!=)", text: "Vergleich „ist nicht gleich“. Das Ausrufezeichen steht für „nicht“.", bsp: "ergebnis != \"OK\"" },
+  elif: { wort: "elif", text: "Kurz für „else if“, also „sonst, wenn“. Prüft eine weitere Bedingung, wenn die Bedingungen davor nicht gestimmt haben. Steht wie else genau unter if.", bsp: "elif ausschuss <= 5:" },
+  schleife: { wort: "Schleife", text: "Wiederholt die eingerückten Zeilen darunter mehrmals, zum Beispiel für jedes Teil oder jede Stunde. So musst du nichts zehnmal abtippen." },
+  for: { wort: "for", text: "Englisch für „für“. Beginnt eine Schleife: Für jede Zahl oder jedes Teil werden die eingerückten Zeilen einmal ausgeführt. Die Zeile endet mit einem Doppelpunkt.", bsp: "for teil in teile:" },
+  range: { wort: "range", text: "Englisch für „Bereich“. Liefert Zahlen zum Zählen. range(3) zählt 0, 1, 2. range(1, 4) zählt 1, 2, 3: Die zweite Zahl ist die Ziellinie und wird nicht mitgezählt.", bsp: "for nummer in range(1, 11):" },
+  liste: { wort: "Liste", text: "Eine Kiste mit vielen Fächern. Die Werte stehen in eckigen Klammern, getrennt durch Kommas.", bsp: "teile = [\"Schraube\", \"Mutter\"]" },
+  index: { wort: "Index", text: "Die Nummer eines Fachs in einer Liste. Gezählt wird ab 0: Das erste Fach ist [0], das zweite [1].", bsp: "teile[0]" },
+  len: { wort: "len", text: "Kurz für englisch „length“, Länge. Zählt, wie viele Werte in einer Liste sind.", bsp: "len([52, 48, 55])  ergibt 3" },
+  sum: { wort: "sum", text: "Englisch für „Summe“. Zählt alle Zahlen einer Liste zusammen.", bsp: "sum([20, 30, 10])  ergibt 60" }
 };

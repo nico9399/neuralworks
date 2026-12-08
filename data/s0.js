@@ -968,7 +968,7 @@ Es fehlen 20 Teile</pre><p class="small muted">Wie viele fehlen, rechnest du mit
 <p><b>Ideen zum Weiterspielen</b> in der Spielwiese (unter Mehr):</p>
 <ul><li>Zusätzlich nach dem Ausschuss fragen und ihn vom Ist abziehen.</li>
 <li>Eine dritte Meldung, wenn das Soll weit übertroffen wurde.</li></ul>
-<p>Mit Stufe 0 bist du fertig. In Stufe 1 lernst du, Schritte zu wiederholen, Listen zu benutzen und eigene Befehle zu bauen.</p>` },
+<p>Als Nächstes lernst du noch vier Dinge, die dir den Weg in Stufe 1 leichter machen: genauer vergleichen, mehrere Fälle, Schritte wiederholen und Listen. Dann folgt dein zweites Mini-Projekt.</p>` },
       { t: "quiz", q: "Welche Sätze zu deinem Soll/Ist-Rechner stimmen?",
         opts: [
           ["int(input(…)) sorgt dafür, dass man mit der Eingabe rechnen kann.", true, "input gibt Text, int macht eine Zahl daraus."],
