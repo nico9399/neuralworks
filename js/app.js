@@ -56,6 +56,9 @@
   const lessonsOf = (sid) => NW.LEKTIONEN[sid] || [];
   const allLessons = () => stufen.flatMap((s) => lessonsOf(s.id).map((l, i) => ({ s, l, i })));
   const findLesson = (lid) => allLessons().find((x) => x.l.id === lid);
+  // Wiederholungs-Lektionen (wdh: true) bekommen keine eigene Nummer, damit Lektion 6 auch Lektion 6 bleibt
+  const lessonNo = (sid, lid) => lessonsOf(sid).filter((l) => !l.wdh).findIndex((l) => l.id === lid) + 1;
+  const lessonCount = (sid) => lessonsOf(sid).filter((l) => !l.wdh).length;
   // Nächste Lektion: in der ersten Stufe, die noch offene Lektionen hat.
   // Dort zuerst eine begonnene Lektion, sonst die erste offene.
   // Mit "after" (Lektions-ID): die nächste offene Lektion nach dieser, in Reihenfolge.
@@ -123,7 +126,7 @@
       ${nx ? `<section class="hero">
         <p class="eyebrow">${started ? "Weitermachen" : "Nächste Lektion"} · Stufe ${nx.s.nr}</p>
         <h2>${esc(nx.l.titel)}</h2>
-        <p>${icon("clock", "inl")} ca. ${nx.l.min} Minuten · Lektion ${nx.i + 1} von ${lessonsOf(nx.s.id).length}</p>
+        <p>${icon("clock", "inl")} ca. ${nx.l.min} Minuten · ${nx.l.wdh ? "Wiederholung, ohne neuen Stoff" : `Lektion ${lessonNo(nx.s.id, nx.l.id)} von ${lessonCount(nx.s.id)}`}</p>
         <button class="btn inv" data-open="${nx.l.id}">${icon("play")} ${started ? "Fortsetzen" : "Starten"}</button>
       </section>` : `<section class="hero"><h2>Alles geschafft</h2><p>Neue Lektionen folgen. Nutze bis dahin die Spielwiese oder wiederhole.</p></section>`}
       ${due ? `<button class="card row" data-go="review">${icon("cards", "tint")}<span class="grow"><b>${due} Karte${due === 1 ? "" : "n"} zum Wiederholen</b><span class="block muted small">Dauert ca. ${Math.max(1, Math.round(due * 0.5))} Minuten</span></span>${icon("chev", "chev")}</button>` : ""}
@@ -155,7 +158,7 @@
           ${s.hinweis ? `<p class="note small">${esc(s.hinweis)}</p>` : ""}
           ${ls.length ? `<ul class="lessons">${ls.map((l, i) => {
             const st = S.done[l.id] ? "done" : S.pos[l.id] != null ? "run" : "";
-            return `<li><button class="lrow" data-open="${l.id}"><span class="dot ${st}" aria-hidden="true">${st === "done" ? icon("check") : i + 1}</span><span class="grow"><b>${esc(l.titel)}</b><span class="block muted small">${l.schritte.length} Schritte · ca. ${l.min} min${st === "run" ? " · begonnen" : ""}${st === "done" ? " · fertig" : ""}</span></span>${icon("chev", "chev")}</button></li>`;
+            return `<li><button class="lrow" data-open="${l.id}"><span class="dot ${st}" aria-hidden="true">${st === "done" ? icon("check") : l.wdh ? icon("cards") : lessonNo(s.id, l.id)}</span><span class="grow"><b>${esc(l.titel)}</b><span class="block muted small">${l.wdh ? "Wiederholung · " : ""}${l.schritte.length} Schritte · ca. ${l.min} min${st === "run" ? " · begonnen" : ""}${st === "done" ? " · fertig" : ""}</span></span>${icon("chev", "chev")}</button></li>`;
           }).join("")}</ul>` : ""}
         </section>`;
       }).join("")}`;
