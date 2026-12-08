@@ -7,7 +7,7 @@ Lern-App für den Weg zum **KI-Spezialisten für Unternehmen**: Python ab null, 
 ## Was die App kann (Version 0.5)
 
 1. **Stufe 0 „Erste Schritte“** für echte Anfänger ohne Vorwissen: eine neue Sache pro Lektion, Beispiele aus Alltag und Produktion, viele Mini-Übungen. Alle 9 Lektionen sind fertig: Programm als Arbeitsanweisung, print, Fehler lesen, Rechnen, Variablen, Text oder Zahl, input, if/else und das Mini-Projekt „Soll/Ist-Rechner“.
-2. **Leichte Übungsarten**: „Was kommt raus?“ antippen, Lücke füllen, Zeilen in die richtige Reihenfolge bringen. Jeweils mit Tipps und Lösung zum Aufklappen.
+2. **Leichte Übungsarten**: „Was kommt raus?“ antippen, Lücke füllen, Zeilen in die richtige Reihenfolge bringen, Fehler finden (falsche Zeile antippen, mit Erklärung). Jeweils mit Tipps und Lösung zum Aufklappen.
 3. **Wörterbuch**: unterstrichene Fachwörter antippen, Erklärung erscheint. Alle Wörter unter Mehr → Wörterbuch.
 4. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 ist komplett: 15 Lektionen von print() bis Dateien, mit dem Projekt „Schicht- und Überstunden-Rechner“ (Lektion 14 und 15). Stufe 2 „Daten mit Python“ ist komplett: 12 Lektionen zu pandas, CSV, Bereinigen, SQL mit sqlite3 und Diagrammen mit matplotlib, mit dem Projekt „Produktionsbericht“.
 5. **Python im Browser** (Pyodide) mit pandas, numpy und matplotlib (werden erst beim ersten Import nachgeladen, Diagramme erscheinen als Bild) und Editor: Zeilennummern, automatische Einrückung, Tastenleiste für Sonderzeichen am Handy.
@@ -49,7 +49,7 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 
 Eine Übung (`t: "code"`) hat Aufgabe, Startcode, Tests (`in` = Eingaben, `out` = erwartete Ausgabe oder `check` = Python-Ausdruck), optional `need` (Pflicht-Schreibweise), 3 Tipps, Lösung und für **jede Lösungszeile** eine Erklärung. Quizfragen haben immer 5 Aussagen mit 1 bis 4 richtigen, alle ähnlich lang, ohne Signalwörter nur bei falschen Aussagen.
 
-Leichte Übungsarten (Stufe 0): `pick` (eine richtige Antwort antippen, `opts` = [Text, richtig?, Erklärung]), `gap` (Code mit `___`, `answers` = erlaubte Antworten je Lücke, typografische Anführungszeichen zählen mit), `order` (`lines` in richtiger Reihenfolge, die App mischt sie). Fachwörter im Text: `<button class="gl" data-g="schluessel">Wort</button>` mit Eintrag in `data/glossar.js`.
+Leichte Übungsarten (Stufe 0): `pick` (eine richtige Antwort antippen, `opts` = [Text, richtig?, Erklärung]), `gap` (Code mit `___`, `answers` = erlaubte Antworten je Lücke, typografische Anführungszeichen zählen mit), `order` (`lines` in richtiger Reihenfolge, die App mischt sie), `find` (Fehler finden: `lines`, `bad` = Nummer der falschen Zeile ab 0, `fix` = richtige Zeile, `why` = Erklärung, optional `ok` = Erklärungen für richtige Zeilen). Neue Schritte in bestehenden Lektionen verschieben die Schrittnummern: dafür in `js/app.js` einen Eintrag in `MIGRATIONS` anlegen. Fachwörter im Text: `<button class="gl" data-g="schluessel">Wort</button>` mit Eintrag in `data/glossar.js`.
 
 ## Offen
 

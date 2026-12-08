@@ -301,3 +301,23 @@ label.btn { cursor: pointer; }
 .glbox summary { cursor: pointer; min-height: 28px; }
 .glrow { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
 .glrow p { margin: 2px 0 0; }
+
+/* Fehler finden: falsche Zeile antippen */
+.findlist { list-style: none; margin: 12px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.frow { width: 100%; display: flex; align-items: flex-start; gap: 10px; text-align: left; background: var(--code-bg); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; min-height: 52px; cursor: pointer; color: inherit; font: inherit; }
+.frow .onum { margin-top: 1px; }
+.frow .fcode { display: block; font-family: var(--mono); font-size: max(16px, 1rem); line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.frow .verdict { display: block; font-weight: 750; font-size: .875rem; margin-top: 6px; }
+.frow .why { display: block; font-size: .9375rem; margin-top: 2px; }
+.frow:disabled { cursor: default; opacity: 1; }
+.frow:not(:disabled):hover { border-color: var(--accent); }
+.frow:not(:disabled):active { transform: scale(.99); }
+.frow.miss { background: var(--surface); border-style: dashed; }
+.frow.miss .fcode { color: var(--muted); }
+.frow.miss .verdict { color: var(--muted); }
+.frow.hit { border-color: var(--bad); background: var(--bad-soft); }
+.frow.hit .fcode { text-decoration: underline wavy var(--bad) 2px; text-underline-offset: 4px; }
+.frow.hit .verdict { color: var(--bad-ink); }
+pre.findfix code { white-space: pre-wrap; }
+pre.findfix.bad code { border-color: var(--bad); background: var(--bad-soft); color: var(--bad-ink); }
+pre.findfix.good code { border-color: var(--good); background: var(--good-soft); color: var(--good-ink); }
