@@ -1,9 +1,13 @@
 // Neuralworks – Stufe 0: Brücke zu Stufe 1 (Vergleichen, elif, Schleife, Listen, Mini-Projekt Schichtzettel)
-// Wird an die Lektionen aus data/s0.js angehängt. Gleiche Schritt-Typen wie dort (text, pick, gap, order, code, quiz).
+// Wird nach Lektion 9 eingefügt, vor der Abschlussprüfung (s0-w2), falls es sie gibt. Gleiche Schritt-Typen wie dort (text, pick, gap, order, code, quiz).
 window.NW = window.NW || {};
 NW.LEKTIONEN = NW.LEKTIONEN || {};
 NW.LEKTIONEN.s0 = NW.LEKTIONEN.s0 || [];
-NW.LEKTIONEN.s0.push(
+(function (neu) {
+  const L = NW.LEKTIONEN.s0;
+  const i = L.findIndex((l) => l.id === "s0-w2");
+  if (i >= 0) L.splice(i, 0, ...neu); else L.push(...neu);
+})([
   {
     id: "s0-b1", titel: "Vergleichen: Ja oder Nein", min: 12,
     schritte: [
@@ -614,7 +618,7 @@ Es fehlen 5 Teile</pre>`,
 <p><b>Ideen zum Weiterspielen</b> in der Spielwiese (unter Mehr):</p>
 <ul><li>Ändere die Zahlen in der Liste oder füg eine fünfte Stunde hinzu. Das Programm passt sich von selbst an.</li>
 <li>Zeig mit <code>len(stunden)</code> an, wie viele Stunden gearbeitet wurden.</li></ul>
-<p>Mit Stufe 0 bist du jetzt wirklich fertig. In Stufe 1 wiederholst du das alles in Ruhe und lernst, eigene Befehle zu bauen.</p>` },
+<p>Jetzt fehlt nur noch die Abschlussprüfung von Stufe 0. Danach geht es mit Stufe 1 weiter.</p>` },
       { t: "quiz", q: "Welche Sätze zu deinem Schichtzettel stimmen?",
         opts: [
           ["Das if in der Schleife läuft einmal pro Stunde.", true, "Es ist eingerückt und gehört damit zur Schleife."],
@@ -625,4 +629,4 @@ Es fehlen 5 Teile</pre>`,
         ] }
     ]
   }
-);
+]);

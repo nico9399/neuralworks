@@ -56,6 +56,9 @@
   const lessonsOf = (sid) => NW.LEKTIONEN[sid] || [];
   const allLessons = () => stufen.flatMap((s) => lessonsOf(s.id).map((l, i) => ({ s, l, i })));
   const findLesson = (lid) => allLessons().find((x) => x.l.id === lid);
+  // Wiederholungs-Lektionen (wdh: true) bekommen keine eigene Nummer, damit Lektion 6 auch Lektion 6 bleibt
+  const lessonNo = (sid, lid) => lessonsOf(sid).filter((l) => !l.wdh).findIndex((l) => l.id === lid) + 1;
+  const lessonCount = (sid) => lessonsOf(sid).filter((l) => !l.wdh).length;
   // Nächste Lektion: in der ersten Stufe, die noch offene Lektionen hat.
   // Dort zuerst eine begonnene Lektion, sonst die erste offene.
   // Mit "after" (Lektions-ID): die nächste offene Lektion nach dieser, in Reihenfolge.
@@ -73,6 +76,11 @@
   // Übungen = alles, was man selbst lösen kann (nicht Text und nicht Quiz)
   const EX_TYPES = ["code", "pick", "gap", "order"];
   const exKey = (lid, i) => `${lid}:${i}`;
+  // Was in die Wiederholung kommt: Quizfragen und die leichten Übungen (Code-Übungen nicht)
+  const CARD_TYPES = ["quiz", "pick", "gap", "order"];
+  function addCards(L, t) {
+    L.schritte.forEach((st, i) => { if (CARD_TYPES.includes(st.t)) { const id = exKey(L.id, i); if (!S.cards[id]) S.cards[id] = { box: 0, due: addDays(t, BOX_DAYS[0]) }; } });
+  }
   const countEx = () => allLessons().reduce((n, x) => n + x.l.schritte.filter((st) => EX_TYPES.includes(st.t)).length, 0);
 
   // ---------- Lernzeit messen ----------
@@ -123,7 +131,7 @@
       ${nx ? `<section class="hero">
         <p class="eyebrow">${started ? "Weitermachen" : "Nächste Lektion"} · Stufe ${nx.s.nr}</p>
         <h2>${esc(nx.l.titel)}</h2>
-        <p>${icon("clock", "inl")} ca. ${nx.l.min} Minuten · Lektion ${nx.i + 1} von ${lessonsOf(nx.s.id).length}</p>
+        <p>${icon("clock", "inl")} ca. ${nx.l.min} Minuten · ${nx.l.wdh ? "Wiederholung, ohne neuen Stoff" : `Lektion ${lessonNo(nx.s.id, nx.l.id)} von ${lessonCount(nx.s.id)}`}</p>
         <button class="btn inv" data-open="${nx.l.id}">${icon("play")} ${started ? "Fortsetzen" : "Starten"}</button>
       </section>` : `<section class="hero"><h2>Alles geschafft</h2><p>Neue Lektionen folgen. Nutze bis dahin die Spielwiese oder wiederhole.</p></section>`}
       ${due ? `<button class="card row" data-go="review">${icon("cards", "tint")}<span class="grow"><b>${due} Karte${due === 1 ? "" : "n"} zum Wiederholen</b><span class="block muted small">Dauert ca. ${Math.max(1, Math.round(due * 0.5))} Minuten</span></span>${icon("chev", "chev")}</button>` : ""}
@@ -155,7 +163,7 @@
           ${s.hinweis ? `<p class="note small">${esc(s.hinweis)}</p>` : ""}
           ${ls.length ? `<ul class="lessons">${ls.map((l, i) => {
             const st = S.done[l.id] ? "done" : S.pos[l.id] != null ? "run" : "";
-            return `<li><button class="lrow" data-open="${l.id}"><span class="dot ${st}" aria-hidden="true">${st === "done" ? icon("check") : i + 1}</span><span class="grow"><b>${esc(l.titel)}</b><span class="block muted small">${l.schritte.length} Schritte · ca. ${l.min} min${st === "run" ? " · begonnen" : ""}${st === "done" ? " · fertig" : ""}</span></span>${icon("chev", "chev")}</button></li>`;
+            return `<li><button class="lrow" data-open="${l.id}"><span class="dot ${st}" aria-hidden="true">${st === "done" ? icon("check") : l.wdh ? icon("cards") : lessonNo(s.id, l.id)}</span><span class="grow"><b>${esc(l.titel)}</b><span class="block muted small">${l.wdh ? "Wiederholung · " : ""}${l.schritte.length} Schritte · ca. ${l.min} min${st === "run" ? " · begonnen" : ""}${st === "done" ? " · fertig" : ""}</span></span>${icon("chev", "chev")}</button></li>`;
           }).join("")}</ul>` : ""}
         </section>`;
       }).join("")}`;
@@ -215,6 +223,7 @@
     return true;
   }
   function updateNext() {
+    if (view.name === "reviewRun") { if (view.onUpdate) view.onUpdate(); return; }
     const b = $('[data-act="next"]'); if (!b) return;
     const ok = stepReady();
     b.disabled = !ok;
@@ -246,11 +255,11 @@
     const t = today();
     S.done[L.id] = { at: t };
     delete S.pos[L.id];
-    L.schritte.forEach((st, i) => { if (st.t === "quiz") { const id = exKey(L.id, i); if (!S.cards[id]) S.cards[id] = { box: 0, due: addDays(t, BOX_DAYS[0]) }; } });
+    addCards(L, t);
     save();
     const x = findLesson(L.id); const nx = nextLesson(L.id);
     const ex = L.schritte.map((st, i) => (EX_TYPES.includes(st.t) ? exKey(L.id, i) : null)).filter(Boolean);
-    const hasQuiz = L.schritte.some((st) => st.t === "quiz");
+    const hasQuiz = L.schritte.some((st) => CARD_TYPES.includes(st.t));
     const solved = ex.filter((k) => S.solved[k]).length;
     view = { name: "lessonDone" };
     document.body.classList.add("in-lesson"); tabbar.hidden = true;
@@ -260,7 +269,8 @@
       <p class="muted">${esc(L.titel)} · Stufe ${x.s.nr}</p>
       ${ex.length || hasQuiz ? `<div class="card stack">
       ${ex.length ? `<p><b>${solved} von ${ex.length}</b> Übungen selbst gelöst.</p><p class="small muted">Selbst gelöst heißt: ohne die Lösung anzusehen. Beim Antippen zählt der erste Versuch.</p>` : ""}
-      ${hasQuiz ? `<p class="small muted">Die Quizfragen kommen ab morgen in die Wiederholung, damit du sie dir dauerhaft merkst.</p>` : ""}</div>` : ""}
+      ${hasQuiz ? `<p class="small muted">Die Fragen und kleinen Übungen dieser Lektion kommen ab morgen in die Wiederholung, damit du sie dir dauerhaft merkst.</p>` : ""}</div>` : ""}
+      ${NW.SPICK && NW.SPICK[L.id] ? `<section class="card spick" aria-labelledby="spickh"><h3 id="spickh">${icon("book", "inl tint")} Dein Spickzettel</h3>${spickHtml(L.id, false)}<p class="small muted">Findest du jederzeit wieder unter Mehr → Spickzettel.</p></section>` : ""}
       ${nx ? `<button class="btn" data-open="${nx.l.id}">Nächste Lektion: ${esc(nx.l.titel)}</button>` : ""}
       <button class="btn ghost" data-go="home">Zur Startseite</button></section>`;
     $$("[data-open]", app).forEach((b) => b.addEventListener("click", () => openLesson(b.dataset.open)));
@@ -325,7 +335,7 @@
   const reduce = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
   // Leichte Übung als "selbst gelöst" merken (zählt auf der Abschlussseite und der Startseite)
-  function markSolved() { const k = exKey(view.lid, view.step); if (!S.solved[k]) { S.solved[k] = today(); save(); } }
+  function markSolved() { if (view.name !== "lesson") return; const k = exKey(view.lid, view.step); if (!S.solved[k]) { S.solved[k] = today(); save(); } }
 
   // "Was kommt raus?" – eine Antwort antippen. Falsche Antwort: Erklärung, nochmal versuchen.
   function renderPick(box, st, ui) {
@@ -409,6 +419,7 @@
     }));
     const ob = $('[data-act="ocheck"]', box);
     if (ob) ob.addEventListener("click", () => {
+      ui.tries = (ui.tries || 0) + 1;
       ui.checked = true; ui.correct = ui.cur.every((v, i) => v === i);
       if (ui.correct && !ui.solShown) markSolved();
       renderOrder(box, st, ui); updateNext();
@@ -445,6 +456,29 @@
     const G = NW.GLOSSAR || {};
     const keys = Object.keys(G).sort((a, b) => G[a].wort.localeCompare(G[b].wort, "de"));
     return keys.map((k) => `<div class="glrow"><b>${esc(G[k].wort)}</b><p class="small">${esc(G[k].text)}</p></div>`).join("");
+  }
+
+  // ---------- Spickzettel ----------
+  // Eine Karte je Lektion mit dem Wichtigsten (Inhalte in data/spick.js)
+  const spickTxt = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+  function spickHtml(lid, withTitle) {
+    const sp = (NW.SPICK || {})[lid]; if (!sp) return "";
+    const x = findLesson(lid);
+    return `${withTitle && x ? `<h3>${esc(x.l.titel)}</h3>` : ""}
+      <ul class="spick-list">${(sp.merke || []).map((m) => `<li>${spickTxt(m)}</li>`).join("")}</ul>
+      ${sp.code ? `<p class="outlabel">Beispiel</p><pre class="spick-code"><code>${esc(sp.code)}</code></pre>` : ""}
+      ${sp.out != null ? `<p class="outlabel">Das zeigt der Computer an</p><pre class="outbox">${esc(sp.out)}</pre>` : ""}
+      ${sp.fehler ? `<p class="note small">${icon("bulb", "inl")} <b>Achtung:</b> ${spickTxt(sp.fehler)}</p>` : ""}`;
+  }
+  function rSpickAll() {
+    return stufen.map((s) => {
+      const ls = lessonsOf(s.id).filter((l) => (NW.SPICK || {})[l.id]);
+      if (!ls.length) return "";
+      return `<p class="spick-stufe muted small">Stufe ${s.nr}: ${esc(s.titel)}</p>${ls.map((l) => {
+        const i = lessonsOf(s.id).indexOf(l);
+        return `<details class="card spick-item"><summary><span class="grow"><b>${i + 1}. ${esc(l.titel)}</b>${S.done[l.id] ? `<span class="block muted small">fertig</span>` : `<span class="block muted small">noch nicht gelernt</span>`}</span></summary>${spickHtml(l.id, false)}</details>`;
+      }).join("")}`;
+    }).join("");
   }
 
   // ---------- Editor ----------
@@ -687,10 +721,10 @@
     const t = today();
     const next = Object.values(S.cards).map((c) => c.due).filter((d) => d > t).sort()[0];
     app.innerHTML = `<header class="top"><h1>Wiederholen</h1></header>
-      <p class="muted">Fragen aus fertigen Lektionen kommen nach 1, 3, 7, 21 und 60 Tagen wieder. Wer falsch antwortet, fängt bei 1 Tag neu an.</p>
+      <p class="muted">Quizfragen und kleine Übungen aus fertigen Lektionen kommen nach 1, 3, 7, 21 und 60 Tagen wieder. Klappt es nicht beim ersten Versuch, kommt die Karte schon morgen wieder.</p>
       <div class="card stack">
         <p><b class="big">${due.length}</b> fällig heute · ${total} Karten insgesamt</p>
-        ${due.length ? `<button class="btn" data-act="start">${icon("cards")} Wiederholung starten</button>` : `<p class="muted small">${total ? `Nichts fällig. Nächste Karte am ${next ? next.split("-").reverse().join(".") : "–"}.` : "Noch keine Karten. Schließ eine Lektion ab, dann landen ihre Quizfragen hier."}</p>`}
+        ${due.length ? `<button class="btn" data-act="start">${icon("cards")} Wiederholung starten</button>` : `<p class="muted small">${total ? `Nichts fällig. Nächste Karte am ${next ? next.split("-").reverse().join(".") : "–"}.` : "Noch keine Karten. Schließ eine Lektion ab, dann landen ihre Fragen und Übungen hier."}</p>`}
       </div>`;
     const b = $('[data-act="start"]'); if (b) b.addEventListener("click", () => go("reviewRun", { queue: shuffle(due).slice(0, 15), i: 0, right: 0, ui: {} }));
   }
@@ -706,13 +740,25 @@
       <div class="grow"><p class="eyebrow dark">Karte ${view.i + 1} von ${view.queue.length} · ${esc(cs.x.l.titel)}</p><div class="bar"><i style="width:${Math.round((view.i / view.queue.length) * 100)}%"></i></div></div></header>
       <article class="step" id="step"></article>
       <nav class="lnav"><button class="btn" data-act="next" disabled>Weiter</button></nav>`;
-    renderQuiz($("#step"), cs.st, ui, (allRight) => {
+    // Einmal bewerten: richtig = beim ersten Versuch und ohne Lösung
+    const grade = (allRight) => {
+      if (ui.graded) return; ui.graded = true;
       const c = S.cards[id];
       if (allRight) { c.box = Math.min(c.box + 1, BOX_DAYS.length - 1); view.right++; } else c.box = 0;
       c.due = addDays(today(), BOX_DAYS[c.box]); save();
       $('[data-act="next"]').disabled = false;
-    });
-    if (ui.checked) $('[data-act="next"]').disabled = false;
+    };
+    const box = $("#step"); const st = cs.st;
+    view.onUpdate = () => {
+      if (st.t === "pick" && ui.correct != null) grade(!ui.tried.length);
+      if ((st.t === "gap" || st.t === "order") && ui.correct) grade(!ui.solShown && ui.tries === 1);
+    };
+    if (st.t === "quiz") renderQuiz(box, st, ui, grade);
+    if (st.t === "pick") renderPick(box, st, ui);
+    if (st.t === "gap") renderGap(box, st, ui);
+    if (st.t === "order") renderOrder(box, st, ui);
+    bindGlossary(box);
+    if (ui.graded) $('[data-act="next"]').disabled = false;
     $('[data-act="close"]').addEventListener("click", () => go("review"));
     $('[data-act="next"]').addEventListener("click", () => { view.i++; render(); window.scrollTo(0, 0); });
   }
@@ -723,6 +769,9 @@
       <h2 class="sec">Wochenziel</h2>
       <div class="card"><label for="goal" class="block">Minuten pro Woche</label>
         <select id="goal" class="sel">${[30, 60, 90, 120, 180, 240].map((m) => `<option value="${m}" ${S.goal === m ? "selected" : ""}>${m} Minuten (${(m / 60).toLocaleString("de-DE")} h)</option>`).join("")}</select></div>
+      <h2 class="sec">Spickzettel</h2>
+      <p class="muted small">Das Wichtigste jeder Lektion auf einer Karte. Tippe eine Lektion an.</p>
+      ${rSpickAll()}
       <h2 class="sec">Wörterbuch</h2>
       <details class="card glbox"><summary><b>Fachwörter einfach erklärt</b></summary>${rGlossary()}</details>
       <h2 class="sec">Offline</h2>
@@ -775,6 +824,8 @@
   }
 
   // ---------- Start ----------
+  // Bereits fertige Lektionen: fehlende Karten (z. B. die kleinen Übungen) nachtragen, fällig ab morgen
+  { const t = today(); allLessons().forEach((x) => { if (S.done[x.l.id]) addCards(x.l, t); }); save(); }
   window.addEventListener("pagehide", save);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
