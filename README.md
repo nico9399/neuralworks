@@ -6,9 +6,10 @@ Lern-App für den Weg zum **KI-Spezialisten für Unternehmen**: Python ab null, 
 
 ## Was die App kann (Version 0.5)
 
-1. **Stufe 0 „Erste Schritte“** für echte Anfänger ohne Vorwissen: eine neue Sache pro Lektion, Beispiele aus Alltag und Produktion, viele Mini-Übungen. Alle 9 Lektionen sind fertig: Programm als Arbeitsanweisung, print, Fehler lesen, Rechnen, Variablen, Text oder Zahl, input, if/else und das Mini-Projekt „Soll/Ist-Rechner“.
+1. **Stufe 0 „Erste Schritte“** für echte Anfänger ohne Vorwissen: eine neue Sache pro Lektion, Beispiele aus Alltag und Produktion, viele Mini-Übungen. Alle 9 Lektionen sind fertig: Programm als Arbeitsanweisung, print, Fehler lesen, Rechnen, Variablen, Text oder Zahl, input, if/else und das Mini-Projekt „Soll/Ist-Rechner“. Dazu zwei Wiederholungen ohne neuen Stoff mit gemischten Übungen: eine nach Lektion 5 und eine Abschlussprüfung nach Lektion 9.
 2. **Leichte Übungsarten**: „Was kommt raus?“ antippen, Lücke füllen, Zeilen in die richtige Reihenfolge bringen, Fehler finden (falsche Zeile antippen, mit Erklärung). Jeweils mit Tipps und Lösung zum Aufklappen.
 3. **Wörterbuch**: unterstrichene Fachwörter antippen, Erklärung erscheint. Alle Wörter unter Mehr → Wörterbuch.
+   **Spickzettel**: Am Ende jeder Lektion aus Stufe 0 eine Karte mit dem Wichtigsten (Merksätze, Beispiel, häufigster Fehler). Alle Spickzettel gesammelt unter Mehr → Spickzettel.
 4. **Lernpfad mit 8 Stufen** (Python-Start bis Meisterstück). Stufe 1 ist komplett: 15 Lektionen von print() bis Dateien, mit dem Projekt „Schicht- und Überstunden-Rechner“ (Lektion 14 und 15). Stufe 2 „Daten mit Python“ ist komplett: 12 Lektionen zu pandas, CSV, Bereinigen, SQL mit sqlite3 und Diagrammen mit matplotlib, mit dem Projekt „Produktionsbericht“.
 5. **Python im Browser** (Pyodide) mit pandas, numpy und matplotlib (werden erst beim ersten Import nachgeladen, Diagramme erscheinen als Bild) und Editor: Zeilennummern, automatische Einrückung, Tastenleiste für Sonderzeichen am Handy.
 6. **Automatische Prüfung** jeder Übung mit Testeingaben. Fehlermeldungen werden auf Deutsch erklärt, die Fehlerzeile wird markiert.
@@ -35,8 +36,9 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 | `js/py.js` | Python starten, ausführen, prüfen, Fehler erklären |
 | `js/pyworker.js` | Pyodide im Hintergrund-Thread (Endlosschleifen werden nach 6 s gestoppt) |
 | `data/stufen.js` | Stufe 0 und die 8 Stufen |
-| `data/s0.js` | Stufe 0, Lektionen 1 bis 9 |
+| `data/s0.js` | Stufe 0, Lektionen 1 bis 9 plus Wiederholung und Abschlussprüfung |
 | `data/glossar.js` | Wörterbuch (Fachwörter einfach erklärt) |
+| `data/spick.js` | Spickzettel je Lektion (`merke`, `code`, `out`, `fehler`; Text in Backticks wird als Code angezeigt) |
 | `data/s1.js` | Stufe 1, Lektionen 1 bis 3 |
 | `data/s2.js` | Stufe 2, Lektionen 1 bis 12 (pandas, SQL, Diagramme, Projekt) |
 | `data/dateien.mjs` | Erfundene Übungsdaten (produktion.csv, maschinen.csv, rohdaten.csv), liegen bei jedem Lauf im Übungsordner |
@@ -49,7 +51,7 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 
 Eine Übung (`t: "code"`) hat Aufgabe, Startcode, Tests (`in` = Eingaben, `out` = erwartete Ausgabe oder `check` = Python-Ausdruck), optional `need` (Pflicht-Schreibweise), 3 Tipps, Lösung und für **jede Lösungszeile** eine Erklärung. Quizfragen haben immer 5 Aussagen mit 1 bis 4 richtigen, alle ähnlich lang, ohne Signalwörter nur bei falschen Aussagen.
 
-Leichte Übungsarten (Stufe 0): `pick` (eine richtige Antwort antippen, `opts` = [Text, richtig?, Erklärung]), `gap` (Code mit `___`, `answers` = erlaubte Antworten je Lücke, typografische Anführungszeichen zählen mit), `order` (`lines` in richtiger Reihenfolge, die App mischt sie), `find` (Fehler finden: `lines`, `bad` = Nummer der falschen Zeile ab 0, `fix` = richtige Zeile, `why` = Erklärung, optional `ok` = Erklärungen für richtige Zeilen). Neue Schritte in bestehenden Lektionen verschieben die Schrittnummern: dafür in `js/app.js` einen Eintrag in `MIGRATIONS` anlegen. Fachwörter im Text: `<button class="gl" data-g="schluessel">Wort</button>` mit Eintrag in `data/glossar.js`.
+Leichte Übungsarten (Stufe 0): `pick` (eine richtige Antwort antippen, `opts` = [Text, richtig?, Erklärung]), `gap` (Code mit `___`, `answers` = erlaubte Antworten je Lücke, typografische Anführungszeichen zählen mit), `order` (`lines` in richtiger Reihenfolge, die App mischt sie), `find` (Fehler finden: `lines`, `bad` = Nummer der falschen Zeile ab 0, `fix` = richtige Zeile, `why` = Erklärung, optional `ok` = Erklärungen für richtige Zeilen). Neue Schritte in bestehenden Lektionen verschieben die Schrittnummern: dafür in `js/app.js` einen Eintrag in `MIGRATIONS` anlegen. Eine Lektion mit `wdh: true` ist eine Wiederholung: Sie bekommt im Lernpfad keine eigene Nummer, sondern ein Karten-Symbol. Fachwörter im Text: `<button class="gl" data-g="schluessel">Wort</button>` mit Eintrag in `data/glossar.js`.
 
 ## Offen
 
@@ -58,6 +60,7 @@ Leichte Übungsarten (Stufe 0): `pick` (eine richtige Antwort antippen, `opts` =
 3. Portfolio-Export (Projekt als Datei mit README für GitHub)
 4. Fallstudien „KI im Betrieb“, Zertifikats-Training, Stand-Datum je Lektion
 5. Stufen 3 bis 8 (Stufe 3 liegt als Pull Request bereit, pausiert)
+6. Spickzettel für Stufe 1 und 2 (bisher nur Stufe 0)
 
 ## Lizenzen
 

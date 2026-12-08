@@ -321,3 +321,15 @@ label.btn { cursor: pointer; }
 pre.findfix code { white-space: pre-wrap; }
 pre.findfix.bad code { border-color: var(--bad); background: var(--bad-soft); color: var(--bad-ink); }
 pre.findfix.good code { border-color: var(--good); background: var(--good-soft); color: var(--good-ink); }
+/* ---------- Spickzettel ---------- */
+.spick h3 { display: flex; align-items: center; gap: 6px; font-size: 1.125rem; margin-bottom: 4px; }
+.spick-list { margin: 8px 0 4px; padding-left: 20px; }
+.spick-list li + li { margin-top: 6px; }
+.spick-code code { white-space: pre-wrap; }
+.spick-stufe { margin: 4px 0 8px; font-weight: 650; }
+.spick-item summary { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; list-style: none; }
+.spick-item summary::-webkit-details-marker { display: none; }
+.spick-item summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 2.2px solid var(--muted); border-bottom: 2.2px solid var(--muted); transform: rotate(45deg); margin: -4px 6px 0 0; transition: transform .2s; }
+.spick-item[open] summary::after { transform: rotate(225deg); margin: 4px 6px 0 0; }
+.spick-item[open] summary { border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 4px; }
+@media (prefers-reduced-motion: reduce) { .spick-item summary::after { transition: none; } }
