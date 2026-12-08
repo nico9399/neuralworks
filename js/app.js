@@ -267,6 +267,7 @@
       ${ex.length || hasQuiz ? `<div class="card stack">
       ${ex.length ? `<p><b>${solved} von ${ex.length}</b> Übungen selbst gelöst.</p><p class="small muted">Selbst gelöst heißt: ohne die Lösung anzusehen. Beim Antippen zählt der erste Versuch.</p>` : ""}
       ${hasQuiz ? `<p class="small muted">Die Fragen und kleinen Übungen dieser Lektion kommen ab morgen in die Wiederholung, damit du sie dir dauerhaft merkst.</p>` : ""}</div>` : ""}
+      ${NW.SPICK && NW.SPICK[L.id] ? `<section class="card spick" aria-labelledby="spickh"><h3 id="spickh">${icon("book", "inl tint")} Dein Spickzettel</h3>${spickHtml(L.id, false)}<p class="small muted">Findest du jederzeit wieder unter Mehr → Spickzettel.</p></section>` : ""}
       ${nx ? `<button class="btn" data-open="${nx.l.id}">Nächste Lektion: ${esc(nx.l.titel)}</button>` : ""}
       <button class="btn ghost" data-go="home">Zur Startseite</button></section>`;
     $$("[data-open]", app).forEach((b) => b.addEventListener("click", () => openLesson(b.dataset.open)));
@@ -452,6 +453,29 @@
     const G = NW.GLOSSAR || {};
     const keys = Object.keys(G).sort((a, b) => G[a].wort.localeCompare(G[b].wort, "de"));
     return keys.map((k) => `<div class="glrow"><b>${esc(G[k].wort)}</b><p class="small">${esc(G[k].text)}</p></div>`).join("");
+  }
+
+  // ---------- Spickzettel ----------
+  // Eine Karte je Lektion mit dem Wichtigsten (Inhalte in data/spick.js)
+  const spickTxt = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+  function spickHtml(lid, withTitle) {
+    const sp = (NW.SPICK || {})[lid]; if (!sp) return "";
+    const x = findLesson(lid);
+    return `${withTitle && x ? `<h3>${esc(x.l.titel)}</h3>` : ""}
+      <ul class="spick-list">${(sp.merke || []).map((m) => `<li>${spickTxt(m)}</li>`).join("")}</ul>
+      ${sp.code ? `<p class="outlabel">Beispiel</p><pre class="spick-code"><code>${esc(sp.code)}</code></pre>` : ""}
+      ${sp.out != null ? `<p class="outlabel">Das zeigt der Computer an</p><pre class="outbox">${esc(sp.out)}</pre>` : ""}
+      ${sp.fehler ? `<p class="note small">${icon("bulb", "inl")} <b>Achtung:</b> ${spickTxt(sp.fehler)}</p>` : ""}`;
+  }
+  function rSpickAll() {
+    return stufen.map((s) => {
+      const ls = lessonsOf(s.id).filter((l) => (NW.SPICK || {})[l.id]);
+      if (!ls.length) return "";
+      return `<p class="spick-stufe muted small">Stufe ${s.nr}: ${esc(s.titel)}</p>${ls.map((l) => {
+        const i = lessonsOf(s.id).indexOf(l);
+        return `<details class="card spick-item"><summary><span class="grow"><b>${i + 1}. ${esc(l.titel)}</b>${S.done[l.id] ? `<span class="block muted small">fertig</span>` : `<span class="block muted small">noch nicht gelernt</span>`}</span></summary>${spickHtml(l.id, false)}</details>`;
+      }).join("")}`;
+    }).join("");
   }
 
   // ---------- Editor ----------
@@ -742,6 +766,9 @@
       <h2 class="sec">Wochenziel</h2>
       <div class="card"><label for="goal" class="block">Minuten pro Woche</label>
         <select id="goal" class="sel">${[30, 60, 90, 120, 180, 240].map((m) => `<option value="${m}" ${S.goal === m ? "selected" : ""}>${m} Minuten (${(m / 60).toLocaleString("de-DE")} h)</option>`).join("")}</select></div>
+      <h2 class="sec">Spickzettel</h2>
+      <p class="muted small">Das Wichtigste jeder Lektion auf einer Karte. Tippe eine Lektion an.</p>
+      ${rSpickAll()}
       <h2 class="sec">Wörterbuch</h2>
       <details class="card glbox"><summary><b>Fachwörter einfach erklärt</b></summary>${rGlossary()}</details>
       <h2 class="sec">Offline</h2>
