@@ -109,5 +109,60 @@ NW.SPICK = {
     code: 'soll = int(input("Soll? "))\nist = int(input("Ist? "))\nif ist >= soll:\n    print("Soll erreicht")\nelse:\n    print("Es fehlen", soll - ist, "Teile")',
     out: "Soll? 450\nIst? 430\nEs fehlen 20 Teile",
     fehler: "Zeilen in falscher Reihenfolge: Erst fragen, dann rechnen. Der Computer liest von oben nach unten."
+  },
+  "s0-b1": {
+    merke: [
+      "Ein Vergleich ist eine Ja/Nein-Frage: `True` heißt Ja, `False` heißt Nein.",
+      "`>=` und `<=` schließen die Grenze mit ein, `>` und `<` nicht.",
+      "`==` heißt gleich, `!=` heißt ungleich.",
+      "Bei Text zählen Groß- und Kleinbuchstaben: `\"OK\"` ist nicht `\"ok\"`."
+    ],
+    code: 'teile = 450\nprint(teile >= 450)\nprint("OK" == "ok")',
+    out: "True\nFalse",
+    fehler: "„Höchstens 5“ ist `<= 5`, nicht `< 5`. Sonst ist die 5 schon zu viel."
+  },
+  "s0-b2": {
+    merke: [
+      "`elif` heißt „sonst, wenn“ und steht zwischen if und else.",
+      "Der Computer fragt von oben nach unten und nimmt den ersten Weg mit Ja.",
+      "Es läuft immer genau ein Weg.",
+      "Die strengste Frage gehört nach oben."
+    ],
+    code: 'ausschuss = 3\nif ausschuss == 0:\n    print("Grün")\nelif ausschuss <= 5:\n    print("Gelb")\nelse:\n    print("Rot")',
+    out: "Gelb",
+    fehler: "Fragen in falscher Reihenfolge: Steht `<= 5` vor `== 0`, kommt bei 0 nie Grün."
+  },
+  "s0-b3": {
+    merke: [
+      "Eine Schleife wiederholt alles, was darunter eingerückt ist.",
+      "`range(3)` zählt 0, 1, 2.",
+      "`range(1, 11)` zählt 1 bis 10. Die zweite Zahl ist die Ziellinie.",
+      "Am Ende der for-Zeile steht ein Doppelpunkt."
+    ],
+    code: 'for nummer in range(1, 4):\n    print("Teil", nummer)\nprint("Fertig")',
+    out: "Teil 1\nTeil 2\nTeil 3\nFertig",
+    fehler: "Die Ziellinie wird nicht mitgezählt: Für 1 bis 10 brauchst du `range(1, 11)`."
+  },
+  "s0-b4": {
+    merke: [
+      "Eine Liste hat viele Fächer: `teile = [\"Schraube\", \"Mutter\"]`",
+      "Das erste Fach ist `teile[0]`, gezählt wird ab 0.",
+      "`len(liste)` zählt die Werte, `sum(liste)` zählt Zahlen zusammen.",
+      "`for teil in teile:` geht die Liste Fach für Fach durch."
+    ],
+    code: 'stunden = [52, 48, 55]\nprint(len(stunden))\nprint(sum(stunden))',
+    out: "3\n155",
+    fehler: "`teile[1]` ist das zweite Teil, nicht das erste."
+  },
+  "s0-b5": {
+    merke: [
+      "Liste, Schleife und if arbeiten zusammen: Jede Zeile der Liste wird bewertet.",
+      "Was in der Schleife im if steht, hat 8 Leerzeichen.",
+      "Die Summe kommt nach der Schleife, also ohne Einrückung.",
+      "Die Schleife passt sich an, egal wie viele Werte in der Liste stehen."
+    ],
+    code: 'stunden = [52, 40]\nfor teile in stunden:\n    if teile >= 50:\n        print(teile, "Teile: gut")\n    else:\n        print(teile, "Teile: zu wenig")\nprint("Summe:", sum(stunden))',
+    out: "52 Teile: gut\n40 Teile: zu wenig\nSumme: 92",
+    fehler: "Die Summe in die Schleife eingerückt: Dann erscheint sie nach jeder Stunde statt einmal am Ende."
   }
 };

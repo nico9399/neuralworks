@@ -6,7 +6,7 @@ Lern-App für den Weg zum **KI-Spezialisten für Unternehmen**: Python ab null, 
 
 ## Was die App kann (Version 0.5)
 
-1. **Stufe 0 „Erste Schritte“** für echte Anfänger ohne Vorwissen: eine neue Sache pro Lektion, Beispiele aus Alltag und Produktion, viele Mini-Übungen. Alle 9 Lektionen sind fertig: Programm als Arbeitsanweisung, print, Fehler lesen, Rechnen, Variablen, Text oder Zahl, input, if/else und das Mini-Projekt „Soll/Ist-Rechner“. Dazu zwei Wiederholungen ohne neuen Stoff mit gemischten Übungen: eine nach Lektion 5 und eine Abschlussprüfung nach Lektion 9.
+1. **Stufe 0 „Erste Schritte“** für echte Anfänger ohne Vorwissen: eine neue Sache pro Lektion, Beispiele aus Alltag und Produktion, viele Mini-Übungen. Lektion 1 bis 9: Programm als Arbeitsanweisung, print, Fehler lesen, Rechnen, Variablen, Text oder Zahl, input, if/else und das Mini-Projekt „Soll/Ist-Rechner“. Danach 5 Brücken-Lektionen zu Stufe 1 (Datei `data/s0b.js`): Vergleichen (True/False, ==, !=), mehrere Fälle mit elif, Schleife mit for/range, Listen mit len/sum und das Mini-Projekt „Schichtzettel“. Dazu zwei Wiederholungen ohne neuen Stoff mit gemischten Übungen: eine nach Lektion 5 und eine Abschlussprüfung ganz am Ende.
 2. **Leichte Übungsarten**: „Was kommt raus?“ antippen, Lücke füllen, Zeilen in die richtige Reihenfolge bringen, Fehler finden (falsche Zeile antippen, mit Erklärung). Jeweils mit Tipps und Lösung zum Aufklappen.
 3. **Wörterbuch**: unterstrichene Fachwörter antippen, Erklärung erscheint. Alle Wörter unter Mehr → Wörterbuch.
    **Spickzettel**: Am Ende jeder Lektion aus Stufe 0 eine Karte mit dem Wichtigsten (Merksätze, Beispiel, häufigster Fehler). Alle Spickzettel gesammelt unter Mehr → Spickzettel.
@@ -37,6 +37,7 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 | `js/pyworker.js` | Pyodide im Hintergrund-Thread (Endlosschleifen werden nach 6 s gestoppt) |
 | `data/stufen.js` | Stufe 0 und die 8 Stufen |
 | `data/s0.js` | Stufe 0, Lektionen 1 bis 9 plus Wiederholung und Abschlussprüfung |
+| `data/s0b.js` | Stufe 0, Brücken-Lektionen zu Stufe 1 (Vergleichen, elif, Schleife, Listen, Mini-Projekt Schichtzettel), werden vor der Abschlussprüfung eingefügt |
 | `data/glossar.js` | Wörterbuch (Fachwörter einfach erklärt) |
 | `data/spick.js` | Spickzettel je Lektion (`merke`, `code`, `out`, `fehler`; Text in Backticks wird als Code angezeigt) |
 | `data/s1.js` | Stufe 1, Lektionen 1 bis 3 |

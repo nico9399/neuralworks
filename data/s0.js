@@ -1210,7 +1210,7 @@ Es fehlen 20 Teile</pre><p class="small muted">Wie viele fehlen, rechnest du mit
 <p><b>Ideen zum Weiterspielen</b> in der Spielwiese (unter Mehr):</p>
 <ul><li>Zusätzlich nach dem Ausschuss fragen und ihn vom Ist abziehen.</li>
 <li>Eine dritte Meldung, wenn das Soll weit übertroffen wurde.</li></ul>
-<p>Zum Abschluss von Stufe 0 wartet noch eine kleine Prüfung. Keine Sorge: Da kommt nichts Neues, nur gemischte Übungen zu allem, was du gelernt hast.</p>` },
+<p>Als Nächstes lernst du noch vier Dinge, die dir den Weg in Stufe 1 leichter machen: genauer vergleichen, mehrere Fälle, Schritte wiederholen und Listen. Dann folgt dein zweites Mini-Projekt und zum Schluss eine kleine Abschlussprüfung.</p>` },
       { t: "quiz", q: "Welche Sätze zu deinem Soll/Ist-Rechner stimmen?",
         opts: [
           ["int(input(…)) sorgt dafür, dass man mit der Eingabe rechnen kann.", true, "input gibt Text, int macht eine Zahl daraus."],
@@ -1225,7 +1225,7 @@ Es fehlen 20 Teile</pre><p class="small muted">Wie viele fehlen, rechnest du mit
     id: "s0-w2", titel: "Abschlussprüfung Stufe 0", min: 20, wdh: true,
     schritte: [
       { t: "text", h: "Zeig, was du kannst",
-        html: `<p>Das ist die letzte Station von Stufe 0. Auch hier kommt <b>nichts Neues</b>. Alles stammt aus den Lektionen 1 bis 9, bunt gemischt, mit einem Schwerpunkt auf Text und Zahl, Eingaben und Entscheidungen.</p>
+        html: `<p>Das ist die letzte Station von Stufe 0. Auch hier kommt <b>nichts Neues</b>. Alles stammt aus den Lektionen 1 bis 9 (die Grundlagen), bunt gemischt, mit einem Schwerpunkt auf Text und Zahl, Eingaben und Entscheidungen.</p>
 <p>Am Ende siehst du, wie viele Übungen du <b>selbst gelöst</b> hast, also ohne die Lösung anzusehen. Tipps sind erlaubt.</p>
 <p class="note small">Faustregel: Schaffst du 8 von 11 Übungen selbst, bist du bereit für Stufe 1. Wenn nicht, ist das kein Problem. Schau dir die Lektionen an, die in den Erklärungen genannt werden, und mach die Prüfung später noch mal.</p>` },
       { t: "pick", h: "Kleben oder rechnen?",
@@ -1374,8 +1374,9 @@ Ausschuss zu hoch</pre><p class="small muted">Im Feld Eingaben stehen schon 500 
 <li>Fehlermeldungen lesen und reparieren,</li>
 <li>rechnen und Werte in Variablen merken,</li>
 <li>Text und Zahl auseinanderhalten,</li>
-<li>nach Eingaben fragen und mit if/else entscheiden.</li></ul>
-<p>Auf dem nächsten Bildschirm siehst du, wie viele Übungen du selbst gelöst hast. In Stufe 1 lernst du dann, Schritte zu wiederholen, Listen zu benutzen und eigene Befehle zu bauen.</p>` },
+<li>nach Eingaben fragen und mit if/elif/else entscheiden,</li>
+<li>Schritte mit einer Schleife wiederholen und Listen durchgehen.</li></ul>
+<p>Auf dem nächsten Bildschirm siehst du, wie viele Übungen du selbst gelöst hast. In Stufe 1 vertiefst du Schleifen und Listen und lernst, eigene Befehle zu bauen.</p>` },
       { t: "quiz", q: "Welche Sätze stimmen?",
         opts: [
           ["input gibt immer Text zurück, auch wenn man eine Zahl eintippt.", true, "Deshalb braucht man int(input(…)) zum Rechnen."],
