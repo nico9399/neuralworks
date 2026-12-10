@@ -45,6 +45,7 @@ Kein Login, keine Datenbank, keine Werbung. Alle Daten liegen im Browser (localS
 | `data/dateien.mjs` | Erfundene Übungsdaten (produktion.csv, maschinen.csv, rohdaten.csv), liegen bei jedem Lauf im Übungsordner |
 | `data/produktion.csv` | Dieselben Produktionsdaten zum Herunterladen fürs PC-Projekt |
 | `data/s1b.js` | Stufe 1, Lektionen 4 bis 15 (Schleifen, Listen, Funktionen, Texte, Dictionaries, try, Module, Dateien, Projekt) |
+| `tools/gen_*.py` | Hilfsskripte, die `data/s1b.js`, `data/s2.js`, `data/s3.js` und die Übungsdaten erzeugen (nur am PC, nicht Teil der App). Aufruf im Repo-Ordner, z. B. `python3 tools/gen_s3.py` |
 | `sw.js` | Offline-Cache. **Bei jeder Änderung `CACHE` hochzählen.** |
 | `vendor/pyodide/` | Pyodide 314.0.8, ca. 13,5 MB, wird erst beim ersten Ausführen geladen. Dazu die Pakete pandas, numpy, matplotlib und ihre Abhängigkeiten (ca. 16,6 MB), geladen nur bei `import` |
 
